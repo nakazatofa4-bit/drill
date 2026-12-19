@@ -9,7 +9,8 @@
   var C = window.__GS_CFG, EP = window.__GS_EP;
   if (!C || !C.sk || !EP) return;
   var SK = C.sk, D = C.d, LK = C.lk || null, ATK = C.atk || 'at', ready = false;
-  var now = function () { return Date.now(); };
+  var RN = Date.now.bind(Date), now = function () { return RN(); };
+  var ST = window.setTimeout.bind(window), SI = window.setInterval.bind(window), CT = window.clearTimeout.bind(window);
   var parse = function (s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
   var atOf = function (raw) { var o = parse(raw); return o && typeof o[ATK] === 'number' ? o[ATK] : 0; };
   var MK = '__gs_at_' + D;
@@ -52,6 +53,102 @@
   try { u = new URLSearchParams(location.search).get('u'); } catch (e) {}
   if (u && KIDS[u]) lsPut('__gs_kid', u); else u = lsGet('__gs_kid');
   if (!u || !KIDS[u]) return; /* 子どもが分からないときは送らない（ドリルはそのまま使える） */
+
+
+  /* ---- 駿太：ドリルから離れたら止める（音・時間・問題）。離れた時刻と長さを記録 ---- */
+  var GUARD = (u === 'shunta' && C.guard !== false);
+  var away = false, awayWhy = '', awayAt = 0, offset = 0, hadFs = false, held = [], heldId = {}, medias = [], ctxs = [], resumeMedia = [];
+  var vnow = function () { return away ? awayAt - offset : RN() - offset; };
+  if (GUARD) {
+    /* 時計：離れているあいだは進まない */
+    try { Date.now = function () { return vnow(); }; } catch (e) {}
+    try { var pn = performance.now.bind(performance), p0 = pn() - RN(); performance.now = function () { return vnow() + p0; }; } catch (e) {}
+    /* タイマー：離れているあいだは動かさない（もどったら続きから） */
+    var oST = window.setTimeout, oSI = window.setInterval, oCT = window.clearTimeout, oCI = window.clearInterval, oRAF = window.requestAnimationFrame;
+    window.setTimeout = function (fn, ms) {
+      if (typeof fn !== 'function') return oST.apply(window, arguments);
+      var a = Array.prototype.slice.call(arguments, 2), id = 0;
+      id = oST.call(window, function () { if (away) { heldId[id] = 1; held.push({ id: id, f: function () { fn.apply(window, a); } }); } else fn.apply(window, a); }, ms);
+      return id;
+    };
+    window.clearTimeout = function (id) { if (heldId[id]) { delete heldId[id]; held = held.filter(function (h) { return h.id !== id; }); } return oCT.call(window, id); };
+    window.setInterval = function (fn, ms) {
+      if (typeof fn !== 'function') return oSI.apply(window, arguments);
+      var a = Array.prototype.slice.call(arguments, 2);
+      return oSI.call(window, function () { if (!away) fn.apply(window, a); }, ms);
+    };
+    window.clearInterval = function (id) { return oCI.call(window, id); };
+    if (oRAF) window.requestAnimationFrame = function (fn) { return oRAF.call(window, function (t) { if (away) held.push({ id: -1, f: function () { window.requestAnimationFrame(fn); } }); else fn(t); }); };
+    /* 音：見つけた音はすべて止める */
+    try {
+      var MP = HTMLMediaElement.prototype, oPlay = MP.play;
+      MP.play = function () { if (medias.indexOf(this) < 0) medias.push(this); if (away) { if (resumeMedia.indexOf(this) < 0) resumeMedia.push(this); return Promise.resolve(); } return oPlay.apply(this, arguments); };
+      ['AudioContext', 'webkitAudioContext'].forEach(function (nm) {
+        var A = window[nm]; if (!A) return;
+        var W = function () { var c = new (Function.prototype.bind.apply(A, [null].concat(Array.prototype.slice.call(arguments))))(); ctxs.push(c); if (away) { try { c.suspend(); } catch (e) {} } return c; };
+        W.prototype = A.prototype; window[nm] = W;
+        var oRes = A.prototype.resume; A.prototype.resume = function () { if (away) return Promise.resolve(); return oRes.apply(this, arguments); };
+      });
+    } catch (e) {}
+  }
+  var fsCap = function () { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); };
+  var fsOn = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
+  function whyAway() {
+    if (document.hidden) return 'タブ・アプリ切りかえ';
+    if (fsCap() && hadFs && !fsOn()) return '全画面を解除';
+    if (document.hasFocus && !document.hasFocus()) return '別のウインドウを操作';
+    return '';
+  }
+  var ov = null;
+  function overlay(show) {
+    if (!document.body) return;
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(16,23,53,.96);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;font:18px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;padding:24px');
+      ov.innerHTML = '<div><div style="font-size:30px;font-weight:800;margin-bottom:8px">止まっています</div><div style="opacity:.85;margin-bottom:24px">ドリルから離れたので、音楽も問題も止めました。<br>離れた時間は記録されています。</div><button type="button" style="font:inherit;font-size:22px;font-weight:800;padding:18px 34px;border:0;border-radius:18px;background:#ffb400;color:#101735;cursor:pointer">全画面でつづける</button></div>';
+      ov.querySelector('button').addEventListener('click', function () {
+        var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (fsCap() && !fsOn() && f) { try { var r = f.call(el); if (r && r.then) r.then(check, check); } catch (e) {} } else { try { window.focus(); } catch (e) {} }
+        ST(check, 300);
+      });
+      document.body.appendChild(ov);
+    }
+    ov.style.display = show ? 'flex' : 'none';
+  }
+  function fmtDur(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60); return m ? m + '分' + (s % 60) + '秒' : s + '秒'; }
+  function goAway(why) {
+    away = true; awayWhy = why; awayAt = RN();
+    medias.forEach(function (m) { try { if (!m.paused) { resumeMedia.push(m); m.pause(); } } catch (e) {} });
+    ctxs.forEach(function (c) { try { if (c.state === 'running') c.suspend(); } catch (e) {} });
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    overlay(true);
+  }
+  function comeBack() {
+    var dur = RN() - awayAt;
+    offset += dur; away = false;
+    overlay(false);
+    ctxs.forEach(function (c) { try { if (c.state === 'suspended') c.resume(); } catch (e) {} });
+    var rm = resumeMedia; resumeMedia = [];
+    rm.forEach(function (m) { try { var r = m.play(); if (r && r.catch) r.catch(function () {}); } catch (e) {} });
+    var h = held; held = []; heldId = {};
+    h.forEach(function (x) { try { x.f(); } catch (e) {} });
+    if (dur >= 3000) awayLog(awayAt, dur, awayWhy);
+  }
+  /* もどったと見なすのは、画面が見えていて、全画面で、このページを操作できるとき（ボタンを押したとき） */
+  function check() {
+    if (!GUARD) return;
+    if (fsOn()) hadFs = true;
+    var w = whyAway();
+    if (w && !away) goAway(w);
+    else if (!w && away && ov && ov.__ok) { ov.__ok = false; comeBack(); }
+  }
+  if (GUARD) {
+    ['visibilitychange', 'fullscreenchange', 'webkitfullscreenchange'].forEach(function (e) { document.addEventListener(e, function () { check(); }); });
+    window.addEventListener('blur', function () { ST(check, 400); });
+    window.addEventListener('focus', function () { ST(check, 100); });
+    SI(check, 1000);
+    document.addEventListener('click', function (e) { if (ov && ov.contains(e.target)) ov.__ok = true; }, true);
+  }
 
   /* ---- 端末ID ---- */
   var dev = lsGet('__gs_dev');
@@ -155,14 +252,15 @@
   var QK = '__gs_q_' + D;
   var q = parse(lsGet(QK));
   if (!q || !Array.isArray(q.rows) || !Array.isArray(q.ev)) q = { rows: [], ev: [] };
-  var saveQ = function () { lsPut(QK, JSON.stringify({ rows: q.rows.slice(-2000), ev: q.ev.slice(-500) })); };
+  if (!Array.isArray(q.aw)) q.aw = [];
+  var saveQ = function () { lsPut(QK, JSON.stringify({ rows: q.rows.slice(-2000), ev: q.ev.slice(-500), aw: q.aw.slice(-200) })); };
   var localRaw = lsGet(SK), lastRaw = localRaw, answeredSinceOpen = false;
   var pendingState = null, srvAt = null, busy = false, timer = null, fails = 0, inflight = { rows: 0, ev: 0 };
 
   function body(rows, ev, st) {
     return JSON.stringify({ u: u, d: D, n: C.n || D, dev: dev, at: st ? atLocal(st) : 0, state: st, rows: rows, ev: ev });
   }
-  function schedule(ms) { clearTimeout(timer); timer = setTimeout(send, ms); }
+  function schedule(ms) { CT(timer); timer = ST(send, ms); }
   function send() {
     if (busy || srvAt === null) { if (!busy) schedule(3000); return; }
     if (!q.rows.length && !q.ev.length && !pendingState) return;
@@ -208,11 +306,11 @@
     if (AD && AD.rows) { try { rows = AD.rows(a, b) || []; } catch (e) { rows = []; } }
     if (rows.length) {
       answeredSinceOpen = true; lsPut('__gs_ans_' + D, '1');
-      var sec = qStart ? Math.round((now() - qStart) / 1000) : null;
+      var sec = qStart ? Math.round((vnow() - qStart) / 1000) : null;
       if (sec !== null && (sec < 0 || sec > 600)) sec = null;
       qStart = null;
-      rows.forEach(function (r) { if (r.s === undefined) r.s = sec; });
-      setTimeout(function () {
+      rows.forEach(function (r) { if (r.s === undefined) r.s = sec; if (GUARD) r.t = now(); });
+      ST(function () {
         if (rows.length === 1 && AD.label) { try { var l = AD.label(); if (l) rows[0].q = l; } catch (e) {} }
         rows.forEach(function (r) { q.rows.push(r); });
         saveQ(); schedule(1200);
@@ -291,7 +389,7 @@
             lsPut(SK, take); lsPut(MK, String(now()));
             lastRaw = take; pendingState = take; srvAt = Math.max(srvAt, 0);
             ev('import'); send();
-            setTimeout(function () { location.reload(); }, 1800);
+            ST(function () { location.reload(); }, 1800);
             return;
           }
         }
@@ -313,7 +411,7 @@
           fetch(C.seed).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
             if (!t || lsGet('__gs_ans_' + D)) { schedule(500); return; }
             lsPut('__gs_seeded_' + D, '1'); lsPut(SK, t); lsPut(MK, String(C.seedAt || 1)); lastRaw = t; pendingState = t; send();
-            setTimeout(function () { location.reload(); }, 1500);
+            ST(function () { location.reload(); }, 1500);
           }).catch(function () { schedule(500); });
           return;
         }
@@ -325,11 +423,25 @@
 
   ready = true;
 
+  /* ---- 離れた記録：「開いた記録」に、離れた時刻（閉じた）ともどった時刻を、理由と長さつきで残す ---- */
+  function awayLog(at, dur, why) { q.aw.push({ t: at, d: dur, w: why }); saveQ(); sendAway(); }
+  var awBusy = false;
+  function sendAway() {
+    if (awBusy || !q.aw.length) return;
+    var a = q.aw[0]; awBusy = true;
+    var b = JSON.stringify({ u: u, d: D, n: (C.n || D) + '（離れた ' + fmtDur(a.d) + '：' + a.w + '）', dev: dev, at: 0, rows: [],
+      ev: [{ t: a.t, k: 'hide' }, { t: a.t + a.d, k: 'show' }] });
+    fetch(EP, { method: 'POST', body: b, redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (res) {
+      awBusy = false; if (!res || !res.ok) throw 0; q.aw.shift(); saveQ(); if (q.aw.length) ST(sendAway, 300);
+    }).catch(function () { awBusy = false; ST(sendAway, 15000); });
+  }
+  if (q.aw.length) ST(sendAway, 4000);
+
   /* ---- 開いた・閉じた ---- */
   function ev(k) { q.ev.push({ t: now(), k: k }); saveQ(); }
   ev('open');
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') { ev('hide'); beacon(); } else { ev('show'); schedule(1500); }
+    if (document.visibilityState === 'hidden') { if (!GUARD) ev('hide'); beacon(); } else { if (!GUARD) ev('show'); schedule(1500); }
   });
 
   /* ---- 1問ごとの時間（問題が出た時刻） ---- */
@@ -342,7 +454,7 @@
           var x = n[j];
           if (x.nodeType === 1 && ((x.matches && x.matches(AD.qsel)) || (x.querySelector && x.querySelector(AD.qsel)))) {
             var bt = document.querySelector(AD.qsel);
-            if (bt && !bt.disabled) { qStart = now(); return; }
+            if (bt && !bt.disabled) { qStart = vnow(); return; }
           }
         }
       }
@@ -350,5 +462,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
   pull();
-  setInterval(function () { if (q.rows.length || q.ev.length || pendingState) send(); }, 20000);
+  SI(function () { if (q.rows.length || q.ev.length || pendingState) send(); }, 20000);
 })();
