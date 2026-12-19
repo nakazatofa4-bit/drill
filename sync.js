@@ -264,6 +264,28 @@
       });
     }
   };
+  /* 理科 集中トレーニング：まとめた記録 {at, k:{sessions:"[...]", ...}} の、セッションの出来事が増えたら1行ずつ */
+  ADAPTERS.rika = {
+    rows: function (a, b) {
+      var KS = { ok: ['○', ''], selfok: ['○', '自分で採点'], hintok: ['○', 'ヒントあり'], ng: ['×', ''], selfng: ['×', '自分で採点'], giveup: ['×', 'わからない'], rapid: ['×', '3秒未満で答えた'] };
+      var ss = function (o) { var v = o && o.k && o.k.sessions; v = typeof v === 'string' ? parse(v) : v; return Array.isArray(v) ? v : []; };
+      var seen = {}, out = [];
+      ss(a).forEach(function (S) { (S.events || []).forEach(function (e) { seen[S.id + '|' + e.t + '|' + e.k] = 1; }); });
+      ss(b).forEach(function (S) {
+        var prev = S.start || 0;
+        (S.events || []).forEach(function (e) {
+          var m = KS[e.k], key = S.id + '|' + e.t + '|' + e.k;
+          if (m && !seen[key]) {
+            var id = String(e.d || '').split('\uff5c')[0], sec = prev ? Math.round((e.t - prev) / 1000) : null;
+            var lb = id; try { if (typeof window.__rikaLbl === 'function') lb = window.__rikaLbl(id); } catch (er) {}
+            out.push({ t: Number(e.t) || now(), q: lb, r: m[0], memo: m[1], s: sec !== null && sec >= 0 && sec <= 600 ? sec : null });
+          }
+          prev = e.t;
+        });
+      });
+      return out.length > 5 ? [] : out;
+    }
+  };
   var AD = ADAPTERS[C.ad] || null;
 
   /* ---- 送る待ち行列（端末に取っておく） ---- */
