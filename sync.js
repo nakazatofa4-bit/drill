@@ -8,10 +8,10 @@
   'use strict';
   var C = window.__GS_CFG, EP = window.__GS_EP;
   if (!C || !C.sk || !EP) return;
-  var SK = C.sk, D = C.d, ready = false;
+  var SK = C.sk, D = C.d, LK = C.lk || null, ATK = C.atk || 'at', ready = false;
   var now = function () { return Date.now(); };
   var parse = function (s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
-  var atOf = function (raw) { var o = parse(raw); return o && typeof o.at === 'number' ? o.at : 0; };
+  var atOf = function (raw) { var o = parse(raw); return o && typeof o[ATK] === 'number' ? o[ATK] : 0; };
 
   /* ---- 端末の保存場所（使えないときは、ページを開いている間だけのメモリで代用） ---- */
   var ls = null;
@@ -23,14 +23,14 @@
     Storage.prototype.setItem = function (k, v) {
       var err = null;
       try { Storage.prototype.__gsOrigSet.call(this, k, v); } catch (e) { err = e; }
-      try { if (this === window.localStorage && k === SK) onSave(String(v)); } catch (e) {}
+      try { if (this === window.localStorage && k === SK) onSave(String(v)); else if (this === window.localStorage && LK && k === LK) onLog(String(v)); } catch (e) {}
       if (err) throw err;
     };
   } else {
     var mem = {};
     var poly = {
       getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
-      setItem: function (k, v) { mem[k] = String(v); if (k === SK) { try { onSave(String(v)); } catch (e) {} } },
+      setItem: function (k, v) { mem[k] = String(v); if (k === SK) { try { onSave(String(v)); } catch (e) {} } else if (LK && k === LK) { try { onLog(String(v)); } catch (e) {} } },
       removeItem: function (k) { delete mem[k]; },
       clear: function () { mem = {}; },
       key: function (i) { return Object.keys(mem)[i] || null; }
@@ -79,6 +79,28 @@
         if (!el) return '';
         var t = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.textContent : el.textContent;
         return (t || '').trim();
+      }
+    }
+    /* FACTBOOK（古文単語・論表）：1問ごとの記録 LOG[日付] = [[問題ID, 正誤, ミリ秒, 理由, モード, 時刻], ...] */
+    ,fb: {
+      log: true,
+      label: function (id) {
+        try {
+          var F = window.__FB || {}; var it = F.ITEMS ? F.ITEMS[id] : null;
+          if (!it) return id;
+          if (typeof WORDS !== 'undefined' && it.w) {
+            var w = null; for (var i = 0; i < WORDS.length; i++) if (WORDS[i].n === it.w) { w = WORDS[i]; break; }
+            if (w) return w.w + (it.ty === 'cf' ? '（活用）' : it.ty === 'k2m' ? '（意味を選ぶ）' : '（意味を書く）');
+          }
+          var ty = (F.TYN && F.TYN[it.ty]) ? F.TYN[it.ty] : (it.ty || '');
+          var tx = it.ja || it.q || it.s || (it.v && it.v.b) || '';
+          return ('第' + it.u + '回 ' + ty + (tx ? '：' + String(tx).slice(0, 40) : '')).trim();
+        } catch (e) { return id; }
+      },
+      memo: function (why, mode) {
+        var W = (window.__FB && window.__FB.WHY) || {};
+        if (why === 'hint') return 'ヒントあり';
+        return (why && W[why]) ? W[why] : (why || '');
       }
     }
   };
@@ -154,6 +176,27 @@
     }
   }
 
+  /* 1問ごとの記録（FACTBOOK）：増えた分だけ1行ずつ送る */
+  var lastLog = LK ? lsGet(LK) : null;
+  function onLog(raw) {
+    if (!ready || raw === lastLog) return;
+    var a = parse(lastLog) || {}, b = parse(raw) || {};
+    lastLog = raw;
+    if (!AD || !AD.log) return;
+    Object.keys(b).forEach(function (day) {
+      var na = Array.isArray(a[day]) ? a[day].length : 0, nb = Array.isArray(b[day]) ? b[day] : [];
+      if (nb.length - na > 5) return; /* いっぺんに増えたのは記録の読み込みなので数えない */
+      for (var i = na; i < nb.length; i++) {
+        var e = nb[i]; if (!Array.isArray(e)) continue;
+        var why = e[3] || '', ok = !!e[1];
+        q.rows.push({ t: Number(e[5]) || now(), q: AD.label(String(e[0])), r: ok ? '○' : (why === 'timeout' ? '時間切れ' : '×'),
+          s: e[2] > 0 && e[2] < 600000 ? Math.round(e[2] / 1000) : null, memo: AD.memo(why, e[4]) });
+        answeredSinceOpen = true;
+      }
+    });
+    saveQ(); schedule(1200);
+  }
+
   /* ---- 開いたとき：サーバーの記録と比べる ---- */
   function pull() {
     fetch(EP + '?a=state&u=' + encodeURIComponent(u) + '&d=' + encodeURIComponent(D), { redirect: 'follow' })
@@ -173,6 +216,15 @@
             location.reload();
             return;
           }
+        }
+        if (!st && !cur && C.seed) {
+          /* 新しい場所で初めて開いた：これまでの記録（引き継ぎ用）を入れて1回だけ読みなおす */
+          fetch(C.seed).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+            if (!t || lsGet(SK)) { schedule(500); return; }
+            lsPut(SK, t); pendingState = t; send();
+            setTimeout(function () { location.reload(); }, 1500);
+          }).catch(function () { schedule(500); });
+          return;
         }
         if (cur && curAt > srvAt) pendingState = cur;
         schedule(500);
