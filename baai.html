@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow"><script src="config.js?v=f4ff188f"></script><script>window.__GS_CFG={"d": "baai", "n": "場合の数 マスタードリル", "sk": "baai-drill-S", "ad": "hist", "ra": {"a": "h", "id": "id", "ok": "ok", "t": "at", "s": "s"}, "atk": "at", "seed": "seed/baai.json", "seedAt": 1796439789735};</script><script src="sync.js?v=cb1e3f16"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="場合の数">
+<title>場合の数 マスタードリル</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた「ゲーム機」。数えるのが気持ちいい
+   IDEA: 原題 → 数値変え の2段で「解き方が本物か」を確かめる
+   COLOUR and TYPE: 深い紺、紙は白、正解の黄緑、不正解の朱、アクセントの山吹。M PLUS Rounded */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f7,#0d1b2a);--panel:light-dark(#ffffff,#16283c);--ink:light-dark(#0d1b2a,#eaf1f8);
+--mute:light-dark(#5a6b7d,#9fb3c8);--line:light-dark(#d5dde7,#25405c);
+--ok:#2bb673;--ng:#e5533d;--acc:#ffb703;--btn:light-dark(#f3f6fa,#1f3650);--paper:light-dark(#ffffff,#f7f9fc);--pink:#ff8fab}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;gap:6px;padding:8px 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+.top h1{font-size:17px;margin:0;flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{min-width:44px;height:44px;border-radius:12px;background:var(--btn);font-size:15px;font-weight:800;padding:0 10px}
+.ic.on{background:var(--acc);color:#1b1b1b}
+main{max-width:1180px;margin:0 auto;padding:0 12px 80px}
+.hero{padding:8px 4px 12px}
+.hero h2{font-size:clamp(26px,5.5vw,40px);line-height:1.12;margin:4px 0 8px;font-weight:800;text-wrap:balance}
+.hero p{margin:0;color:var(--mute);font-size:15px}.hero p b{font-size:20px;color:var(--ink)}
+.mbar{display:flex;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 6px}.mbar .m{background:var(--ok)}.mbar .w{background:#ffd166}
+.acts{display:grid;gap:10px;margin:6px 0 16px}
+.go{width:100%;min-height:64px;border-radius:16px;background:var(--acc);color:#1b1b1b;font-size:20px;font-weight:800;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:12px 18px}
+.go small{grid-column:1/-1;font-size:13px;font-weight:500;opacity:.8}
+.go .n{background:#1b1b1b;color:#fff;border-radius:12px;padding:2px 10px;font-size:16px}
+.go.sec{background:var(--panel);color:var(--ink);border:2px solid var(--line)}.go.sec .n{background:var(--ink);color:var(--bg)}
+.chh{font-size:20px;font-weight:800;margin:18px 4px 8px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.unit{background:var(--panel);border-radius:18px;padding:14px;text-align:left;display:grid;gap:7px;border:2px solid var(--line)}
+.unit b{font-size:19px;line-height:1.3}.unit small{color:var(--mute);font-size:13px}
+.unit .uh{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.unit .ub{min-height:40px;border-radius:12px;background:var(--btn);font-weight:800;font-size:14px;padding:0 12px;flex:0 0 auto}
+.unit.done{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{min-width:38px;height:36px;border-radius:10px;font-size:13px;font-weight:800;background:var(--btn);border:2px solid transparent;padding:0 6px}
+.st-0{background:var(--btn)}.st-1{background:#ffd166!important;color:#1b1b1b}.st-r{border-color:var(--ng)!important;color:var(--ng)}.st-2{background:var(--ok)!important;color:#fff!important}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 2px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:2px solid transparent}
+.note{color:var(--mute);font-size:13px;margin:12px 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.send{width:100%;min-height:56px;border-radius:16px;background:var(--btn);font-size:18px;font-weight:800;border:2px solid var(--line)}.send.p{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}
+.warnbox{background:color-mix(in srgb,var(--ng) 14%,transparent);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.7;margin:10px 0}
+/* play */
+.play{display:grid;gap:12px}
+@media(orientation:landscape) and (min-width:820px){.play{grid-template-columns:minmax(0,1.25fr) minmax(320px,.85fr);align-items:start}.side{position:sticky;top:64px}}
+.card{background:var(--panel);border-radius:18px;padding:16px;border:2px solid var(--line)}
+.prog{display:flex;gap:6px;margin-bottom:10px}.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}.prog i.d{background:var(--ok)}.prog i.x{background:var(--ng)}.prog i.c{background:var(--acc)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:800;color:var(--mute);flex-wrap:wrap}
+.tag .k{padding:3px 10px;border-radius:999px;background:var(--btn);color:var(--ink)}
+.tag .k.v{background:var(--pink);color:#1b1b1b}.tag .k.r{background:var(--ng);color:#fff}.tag .k.o{background:var(--acc);color:#1b1b1b}
+.q{font-size:clamp(19px,2.3vw,23px);font-weight:800;line-height:1.75;margin:10px 0 6px}
+.bx{display:inline-flex;align-items:center;justify-content:center;min-width:2.8em;height:1.55em;border:2.5px solid currentColor;border-radius:8px;padding:0 6px;margin:0 3px;vertical-align:-.25em;background:var(--bg);font-size:1em}
+.bx.live{border-color:var(--acc);color:var(--acc)}
+.cd{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.6em;border:2px solid currentColor;border-radius:5px;margin:0 1px;font-size:.92em;vertical-align:-.15em;background:var(--paper);color:#0d1b2a}
+.figw{background:var(--paper);border-radius:14px;padding:10px;margin:10px 0;display:flex;justify-content:center}
+.fig{max-width:100%;max-height:300px;height:auto;color:#0d1b2a}
+.fig .ln{stroke:#0d1b2a;stroke-width:2.2;fill:none}.fig .ln.hid{stroke-dasharray:5 4;stroke-width:1.6;opacity:.75}
+.fig rect.ln{fill:#fff}.fig text{font:800 18px "M PLUS Rounded 1c",sans-serif;fill:#0d1b2a;text-anchor:middle;dominant-baseline:central}
+.fig .dot{fill:#0d1b2a}.fig .pl{font-size:17px}.fig .tw{fill:#fff;stroke:#0d1b2a;stroke-width:2.2}.fig .xx{fill:var(--ng);font-size:22px}
+.syms{display:flex;justify-content:center}.syms span{width:52px;height:52px;border:2.5px solid #0d1b2a;margin-left:-2.5px;display:grid;place-items:center;font-size:26px;font-weight:800;color:#0d1b2a;background:#fff}
+.hintb{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 22%,transparent);font-weight:800;font-size:16px;display:none}
+.disp{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:14px;padding:8px 14px;margin-bottom:10px;min-height:64px;border:2px solid var(--line)}
+.disp .v{font-size:36px;font-weight:800;letter-spacing:1px}.disp .v.ph{color:var(--mute);font-size:18px;letter-spacing:0}
+.disp .u{color:var(--mute);font-weight:800}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{height:58px;border-radius:14px;background:var(--btn);font-size:26px;font-weight:800;transition:transform .08s}
+.keys button:active{transform:scale(.96)}
+.keys .ok{background:var(--acc);color:#1b1b1b;font-size:20px}.keys .bs{font-size:20px}
+.subs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.subs button{min-height:50px;border-radius:14px;background:transparent;border:2px solid var(--line);font-weight:800;font-size:16px}
+.fb{padding:14px;border-radius:16px;font-weight:800}
+.fb.ok{background:color-mix(in srgb,var(--ok) 20%,transparent)}.fb.ng{background:color-mix(in srgb,var(--ng) 16%,transparent)}
+.fb h3{margin:0 0 4px;font-size:26px}.fb .msg{font-size:15px;margin-top:6px}
+.sol{margin-top:12px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;font-size:17px;line-height:1.9}
+.sol h4{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.sol b{font-size:1.15em;background:color-mix(in srgb,var(--acc) 30%,transparent);padding:0 4px;border-radius:4px}
+.lst{word-break:break-all;font-size:15px}
+.via{display:table;font-size:12px;font-weight:800;color:var(--mute);background:var(--btn);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.pt{margin-top:10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-size:15px;line-height:1.8}.pt span{font-weight:800;margin-right:8px;color:var(--ink)}
+.ind{margin:2px 0 4px 1em;padding-left:10px;border-left:3px solid var(--line)}
+.mrow{display:inline-flex;vertical-align:middle;margin:0 2px}.mrow i{font-style:normal;width:1.6em;height:1.6em;border:1.5px solid currentColor;margin-left:-1.5px;display:grid;place-items:center;font-size:.9em;font-weight:800}
+.ci{display:inline-block;border:1.8px solid currentColor;border-radius:999px;padding:0 .35em;line-height:1.3;font-weight:800}
+.solfig{background:var(--paper);border-radius:12px;padding:8px;margin:6px 0;display:flex;justify-content:center;overflow-x:auto}
+.solfig .fig{max-height:340px}
+.fig .tr{font-size:16px}.fig .tl{stroke:#0d1b2a;stroke-width:1.4}
+.fig .nm{font:800 14px "M PLUS Rounded 1c",sans-serif;fill:#d62828;text-anchor:start;dominant-baseline:auto;paint-order:stroke;stroke:#fff;stroke-width:3px}.fig .nm.big{font-size:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sol small{font-size:13px;color:var(--mute)}
+
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 2px;font-size:.92em}.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.tb{border-collapse:collapse;margin:8px 0;font-size:15px}.tb th,.tb td{border:1.5px solid var(--line);padding:3px 8px;text-align:center}.tb th{background:var(--btn)}
+.next{margin-top:12px;width:100%;min-height:62px;border-radius:16px;background:var(--acc);color:#1b1b1b;font-size:21px;font-weight:800}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pop{animation:po .45s}@keyframes po{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+.done h3{font-size:clamp(28px,5vw,38px);margin:0 0 6px}
+.rl{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}.rl li{padding:10px 12px;border-radius:12px;font-weight:800}.rl li.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}.rl li.ng{background:color-mix(in srgb,var(--ng) 14%,transparent)}.rl li.mid{background:color-mix(in srgb,#ffd166 30%,transparent)}
+/* records */
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 12px}
+.stat div{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:24px}.stat small{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto;background:var(--panel);border-radius:14px;border:2px solid var(--line);margin-bottom:14px}
+table.rt{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}.rt th,.rt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}.rt th{position:sticky;top:0;background:var(--btn);font-size:13px}
+.rt td.n{text-align:center;font-variant-numeric:tabular-nums}.rt th{text-align:center}.rt td:first-child,.rt th:first-child{text-align:left}
+h3.sec{margin:16px 4px 8px}
+textarea.code{width:100%;min-height:5em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:12px/1.4 ui-monospace,monospace;padding:8px;user-select:text}
+.foot{color:var(--mute);font-size:13px;margin:18px 4px}
+/* gate */
+body.locked{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}
+.gate[hidden]{display:none}
+.gate .in{max-width:540px;display:grid;gap:14px;justify-items:center}
+.gate .logo{width:120px;height:120px;border-radius:30px;background:var(--acc);display:grid;place-items:center;font-size:30px;line-height:1.1;font-weight:800;color:#1b1b1b;box-shadow:0 10px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+.gate h2{font-size:clamp(26px,5vw,36px);margin:6px 0 0;line-height:1.15}
+.gate p{margin:0;color:var(--mute)}
+.gate .big{min-height:64px;padding:0 32px;border-radius:18px;background:var(--acc);color:#1b1b1b;font-size:21px;font-weight:800}
+.gate .warn{background:color-mix(in srgb,var(--ng) 14%,transparent);border-radius:14px;padding:12px 14px;text-align:left;font-size:14px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90vw}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body class="locked">
+<div class="top"><h1 id="ttl">場合の数 マスタードリル</h1>
+<button class="ic" id="homeb" aria-label="ホーム">ホーム</button>
+<button class="ic" id="snd" aria-label="効果音">効果音</button>
+<button class="ic" id="tts" aria-label="読み上げ">読上</button></div>
+<main id="app"></main>
+<div class="gate" id="gate"><div class="in">
+ <div class="logo">場合<br>の数</div>
+ <h2 id="gT">全画面で学習しよう</h2>
+ <p id="gP"></p>
+ <button class="big" id="gB">全画面ではじめる</button>
+ <div class="warn" id="gW" hidden></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+/* ===== 場合の数 問題データ =====
+   すべての型は「原題(問題集の数値)」と「数値変え(ランダム)」を同じ関数で作る。
+   答えは総当たり(全部数える)で計算するので、数値を変えても必ず正しい。 */
+const BK=(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fact=n=>n<=1?1:n*fact(n-1);
+const P=(n,k)=>{let r=1;for(let i=0;i<k;i++)r*=n-i;return r};
+const C=(n,k)=>k<0||k>n?0:Math.round(P(n,k)/fact(k));
+const LET='ABCDEFGHIJ'.split('');
+const nm=n=>LET.slice(0,n).join('、');
+const prodS=(n,k)=>Array.from({length:k},(_,i)=>n-i).join('×');           // 5×4×3
+const downS=k=>Array.from({length:k},(_,i)=>k-i).join('×');                 // 3×2×1
+const frac=(t,b)=>`<span class="fr"><span>${t}</span><span>${b}</span></span>`;
+const Cs=(n,k)=>k===1?`${n}`:frac(prodS(n,k),downS(k));                     // 組み合わせの式
+const BX='<span class="bx">□</span>';
+const card=d=>`<span class="cd">${d}</span>`;
+const cards=a=>a.map(card).join('、');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const uniq=a=>[...new Set(a)];
+const ord=['①','②','③','④','⑤','⑥','⑦','⑧'];
+
+/* ---------- 総当たりの道具 ---------- */
+function kperms(arr,k){const out=[],used=Array(arr.length).fill(false),cur=[];
+ (function rec(){if(cur.length===k){out.push(cur.slice());return}
+  for(let i=0;i<arr.length;i++){if(used[i])continue;used[i]=true;cur.push(arr[i]);rec();cur.pop();used[i]=false}})();return out}
+function subsets(arr,k){const out=[];(function rec(s,cur){if(cur.length===k){out.push(cur.slice());return}
+ for(let i=s;i<arr.length;i++){cur.push(arr[i]);rec(i+1,cur);cur.pop()}})(0,[]);return out}
+// カードの数(先頭0なし・同じ数はまとめる)
+function cardNums(cs,k){const s=new Set();kperms(cs,k).forEach(p=>{if(p[0]!==0)s.add(+p.join(''))});return [...s].sort((a,b)=>a-b)}
+// 正しいぬり分けの数(色 k 色、ちょうど m 色使う。m=0 なら制限なし)
+function colorBreak(L,k,m){const n=L.r.length,out={};const c=Array(n);
+ (function rec(i){if(i===n){if(m&&new Set(c).size!==m)return;const cl={};c.forEach((x,j)=>{(cl[x]=cl[x]||[]).push(L.r[j].l)});
+  const key=Object.values(cl).filter(g=>g.length>1).map(g=>g.join('と')).sort().join('、')||'全部ちがう色';out[key]=(out[key]||0)+1;return}
+  for(let x=0;x<k;x++){if(L.adj.some(([a,b])=>(a===i&&b<i&&c[b]===x)||(b===i&&a<i&&c[a]===x)))continue;c[i]=x;rec(i+1)}})(0);return out}
+const breakLines=o=>Object.keys(o).map(k=>`${k}${k==='全部ちがう色'?'':'が同じ色'} … ${o[k]}通り`).join('<br>');
+function colorings(L,k,m){const n=L.r.length;let cnt=0;const c=Array(n);
+ (function rec(i){if(i===n){if(!m||new Set(c).size===m)cnt++;return}
+  for(let x=0;x<k;x++){if(L.adj.some(([a,b])=>(a===i&&b<i&&c[b]===x)||(b===i&&a<i&&c[a]===x)))continue;c[i]=x;rec(i+1)}})(0);return cnt}
+// 格子の道順(遠まわりなし)。block=[[x1,y1],[x2,y2]] 通れない道、avoid=[x,y] 通れない点
+function gridPaths(w,h,o={}){const f=[];for(let x=0;x<=w;x++){f[x]=[];for(let y=0;y<=h;y++){
+ if(o.avoid&&o.avoid[0]===x&&o.avoid[1]===y){f[x][y]=0;continue}
+ if(x===0&&y===0){f[x][y]=1;continue}
+ let v=0;const bl=(a,b)=>o.block&&((o.block[0][0]===a[0]&&o.block[0][1]===a[1]&&o.block[1][0]===b[0]&&o.block[1][1]===b[1])||(o.block[1][0]===a[0]&&o.block[1][1]===a[1]&&o.block[0][0]===b[0]&&o.block[0][1]===b[1]));
+ if(x>0&&!bl([x-1,y],[x,y]))v+=f[x-1][y];if(y>0&&!bl([x,y-1],[x,y]))v+=f[x][y-1];f[x][y]=v}}return f}
+function dice(n){let out=[[]];for(let i=0;i<n;i++){const nx=[];out.forEach(a=>{for(let d=1;d<=6;d++)nx.push(a.concat(d))});out=nx}return out}
+
+/* ---------- 図(SVG) ---------- */
+const sv=(w,h,body)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" role="img">${body}</svg>`;
+const svw=(w,h,body)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" style="width:min(100%,${Math.round(w)}px)" role="img">${body}</svg>`;
+// ぬり分けの図:長方形の組み合わせで定義し、となりは自動で判定
+const R=(l,x,y,w,h)=>({l,x,y,w,h});
+function rectAdj(rs){const adj=[];for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i],b=rs[j];
+ const ov=(p1,q1,p2,q2)=>Math.min(q1,q2)-Math.max(p1,p2);
+ const v=(a.x+a.w===b.x||b.x+b.w===a.x)&&ov(a.y,a.y+a.h,b.y,b.y+b.h)>0;
+ const hz=(a.y+a.h===b.y||b.y+b.h===a.y)&&ov(a.x,a.x+a.w,b.x,b.x+b.w)>0;
+ if(v||hz)adj.push([i,j])}return adj}
+const LAY={
+ L3:{r:[R('ア',0,0,2,6),R('イ',2,0,2,6),R('ウ',4,0,2,6)]},
+ L4e:{r:[R('ア',0,0,2,6),R('イ',2,0,2,6),R('ウ',4,0,2,3),R('エ',4,3,2,3)]},
+ L5c:{r:[R('ア',0,0,3,3),R('イ',3,0,5,3),R('ウ',0,3,3,3),R('エ',3,3,3,3),R('オ',6,3,2,3)]},
+ L4a:{r:[R('ア',0,0,2,6),R('イ',2,0,2,3),R('ウ',2,3,2,3),R('エ',4,0,2,6)]},
+ L4b:{r:[R('ア',0,0,3,3),R('ウ',3,0,5,3),R('イ',0,3,5,3),R('エ',5,3,3,3)]},
+ L5b:{r:[R('ア',0,0,2,3),R('イ',0,3,2,3),R('ウ',2,0,6,3),R('エ',2,3,3,3),R('オ',5,3,3,3)]},
+ L4c:{r:[R('ア',0,0,3,3),R('イ',3,0,3,4),R('ウ',0,3,3,3),R('エ',3,4,3,2)]},
+ L4d:{r:[R('ア',0,0,2,3),R('イ',0,3,2,3),R('ウ',2,0,2,6),R('エ',4,0,2,6)]},
+ L5a:{r:[R('ア',0,0,3,2),R('イ',3,0,3,2),R('ウ',0,2,6,2),R('エ',0,4,3,2),R('オ',3,4,3,2)]},
+ L4f:{r:[R('ア',0,0,3,3),R('イ',3,0,3,3),R('ウ',0,3,3,3),R('エ',3,3,3,3)]},
+ L5d:{r:[R('ア',0,0,2,6),R('イ',2,0,4,2),R('ウ',2,2,4,2),R('エ',2,4,4,2),R('オ',6,0,2,6)]},
+ LX:{x:true,r:[{l:'ア'},{l:'イ'},{l:'ウ'},{l:'エ'}],adj:[[0,1],[0,3],[2,1],[2,3]]}
+};
+Object.values(LAY).forEach(L=>{if(!L.adj)L.adj=rectAdj(L.r);L.r.forEach((r,i)=>r.i=i)});
+function layFig(key){const L=LAY[key];const u=34;
+ if(L.x){const s=6*u;return sv(s+4,s+4,`<g transform="translate(2,2)"><rect width="${s}" height="${s}" class="ln"/><path d="M0 0L${s} ${s}M${s} 0L0 ${s}" class="ln"/>
+  <text x="${s/2}" y="${s*.2}">ア</text><text x="${s*.18}" y="${s/2}">イ</text><text x="${s/2}" y="${s*.83}">ウ</text><text x="${s*.82}" y="${s/2}">エ</text></g>`)}
+ const W=Math.max(...L.r.map(r=>r.x+r.w))*u,H=Math.max(...L.r.map(r=>r.y+r.h))*u;
+ return sv(W+4,H+4,`<g transform="translate(2,2)">${L.r.map(r=>`<rect x="${r.x*u}" y="${r.y*u}" width="${r.w*u}" height="${r.h*u}" class="ln"/><text x="${(r.x+r.w/2)*u}" y="${(r.y+r.h/2)*u}">${r.l}</text>`).join('')}</g>`)}
+function gridFig(w,h,o={}){const u=Math.min(44,300/Math.max(w,h)),pad=26,W=w*u+pad*2,H=h*u+pad*2;let b='';
+ for(let x=0;x<=w;x++)b+=`<line x1="${pad+x*u}" y1="${pad}" x2="${pad+x*u}" y2="${pad+h*u}" class="ln"/>`;
+ for(let y=0;y<=h;y++)b+=`<line x1="${pad}" y1="${pad+y*u}" x2="${pad+w*u}" y2="${pad+y*u}" class="ln"/>`;
+ const pt=(x,y,l,dx=15,dy=15)=>`<circle cx="${pad+x*u}" cy="${pad+(h-y)*u}" r="4.5" class="dot"/><text class="pl" x="${pad+x*u+dx}" y="${pad+(h-y)*u+dy}">${l}</text>`;
+ b+=pt(0,0,'A',-14,18)+pt(w,h,'B',12,-6);
+ (o.pts||[]).forEach(p=>b+=pt(p[0],p[1],p[2]));
+ if(o.block){const[a,c]=o.block;const mx=pad+(a[0]+c[0])/2*u,my=pad+(h-(a[1]+c[1])/2)*u;b+=`<text class="xx" x="${mx}" y="${my}">×</text>`}
+ return sv(W,H,b)}
+function townFig(t){ // t: {nodes:{A:[x,y],..}, edges:[[a,b,count]]}
+ const S=70,pad=34;let b='';const pos=k=>[pad+t.nodes[k][0]*S,pad+t.nodes[k][1]*S];
+ const xs=Object.values(t.nodes).map(p=>p[0]),ys=Object.values(t.nodes).map(p=>p[1]);
+ const W=Math.max(...xs)*S+pad*2,H=Math.max(...ys)*S+pad*2;
+ t.edges.forEach(([a,c,n])=>{const[x1,y1]=pos(a),[x2,y2]=pos(c);const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  for(let i=0;i<n;i++){const off=(i-(n-1)/2)*Math.min(26,L*.42/Math.max(1,(n-1)/2||1))*(n>1?1:0)*1.0;b+=`<path d="M${x1} ${y1}Q${mx+nx*off*2} ${my+ny*off*2} ${x2} ${y2}" class="ln" fill="none"/>`}});
+ Object.keys(t.nodes).forEach(k=>{const[x,y]=pos(k);b+=`<circle cx="${x}" cy="${y}" r="15" class="tw"/><text x="${x}" y="${y}">${k}</text>`});
+ return sv(W,H,b)}
+function boxFig(a,b2,c){ // a×b×c の立方体の箱(辺の上を進む)
+ const u=44,dx=22,dy=-16,W=a*u+b2*dx+60,H=c*u+b2*(-dy)+50,ox=26,oy=H-24;let s='';
+ const P3=(x,y,z)=>[ox+x*u+y*dx,oy-z*u+y*dy];
+ const seg=(p,q,hid)=>{const[x1,y1]=P3(...p),[x2,y2]=P3(...q);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${hid?'ln hid':'ln'}"/>`};
+ for(let x=0;x<=a;x++)for(let y=0;y<=b2;y++)for(let z=0;z<=c;z++){
+  if(x<a)seg([x,y,z],[x+1,y,z],!(y===0||z===c));
+  if(y<b2)seg([x,y,z],[x,y+1,z],!(z===c||x===a));
+  if(z<c)seg([x,y,z],[x,y,z+1],!(y===0||x===a))}
+ const[ax,ay]=P3(0,0,0),[bx,by]=P3(a,b2,c);
+ s+=`<circle cx="${ax}" cy="${ay}" r="5" class="dot"/><text class="pl" x="${ax-12}" y="${ay+6}">A</text><circle cx="${bx}" cy="${by}" r="5" class="dot"/><text class="pl" x="${bx+13}" y="${by-4}">B</text>`;
+ return sv(W,H,s)}
+function circleFig(n){const r=80,c=100;let s=`<circle cx="${c}" cy="${c}" r="${r}" class="ln" fill="none"/>`;
+ for(let i=0;i<n;i++){const t=-Math.PI/2+i*2*Math.PI/n,x=c+r*Math.cos(t),y=c+r*Math.sin(t);s+=`<circle cx="${x}" cy="${y}" r="5" class="dot"/><text class="pl" x="${c+(r+15)*Math.cos(t)}" y="${c+(r+15)*Math.sin(t)}">${LET[i]}</text>`}
+ return sv(200,200,s)}
+function twoLineFig(a,b){const W=280;let s=`<line x1="30" y1="40" x2="${W-10}" y2="40" class="ln"/><line x1="30" y1="130" x2="${W-10}" y2="130" class="ln"/><text class="pl" x="14" y="40">①</text><text class="pl" x="14" y="130">②</text>`;
+ for(let i=0;i<a;i++){const x=60+i*(W-90)/Math.max(1,a-1);s+=`<circle cx="${x}" cy="40" r="5" class="dot"/><text class="pl" x="${x}" y="24">${LET[i]}</text>`}
+ for(let i=0;i<b;i++){const x=60+i*(W-90)/Math.max(1,b-1);s+=`<circle cx="${x}" cy="130" r="5" class="dot"/><text class="pl" x="${x}" y="152">${LET[a+i]}</text>`}
+ return sv(W,160,s)}
+function parFig(a,b){let s='';for(let i=0;i<a;i++){const y=20+i*110/Math.max(1,a-1);s+=`<line x1="10" y1="${y}" x2="250" y2="${y}" class="ln"/>`}
+ for(let j=0;j<b;j++){const x=50+j*150/Math.max(1,b-1);s+=`<line x1="${x-25}" y1="140" x2="${x+25}" y2="10" class="ln"/>`}return sv(260,150,s)}
+function symFig(row){return `<div class="syms">${row.map(c=>`<span>${c||''}</span>`).join('')}</div>`}
+
+/* ---------- 解説で使う道具(問題集の解き方に合わせる) ---------- */
+const L_=(...a)=>a.filter(x=>x!==''&&x!=null).join('<br>');
+const ans=(v,u='通り')=>`<b>${v}${u}</b>`;
+const PT=t=>`<div class="pt"><span>ポイント</span>${t}</div>`;
+const ind=t=>`<div class="ind">${t}</div>`;
+const row=(cells,cls='')=>`<span class="mrow ${cls}">${cells.map(c=>`<i>${c||''}</i>`).join('')}</span>`;
+const circ=s=>`<span class="ci">${s}</span>`;
+const KANA=['ア','イ','ウ','エ','オ','カ','キ','ク'];
+function multiS(cnt){let rest=sum(cnt);const parts=[];let a=1;
+ cnt.forEach((c,i)=>{if(i===cnt.length-1)return;parts.push(Cs(rest,c));a*=C(rest,c);rest-=c});return {s:parts.join(' × '),ans:a}}
+// 樹形図(左から右へ)。paths:[[..],[..]] 同じ枝はまとめる
+function treeFig(paths){const root={c:{},o:[]};paths.forEach(p=>{let n=root;p.forEach(t=>{if(!n.c[t]){n.c[t]={c:{},o:[]};n.o.push(t)}n=n.c[t]})});
+ const dx=46,dy=24,pad=14;let leaf=0,s='';const D=Math.max(...paths.map(p=>p.length));
+ (function lay(n,d){if(!n.o.length){n.y=leaf++*dy;return}n.o.forEach(k=>lay(n.c[k],d+1));n.y=(n.c[n.o[0]].y+n.c[n.o[n.o.length-1]].y)/2})(root,0);
+ (function draw(n,d,lab){const x=pad+d*dx,y=pad+n.y;if(lab!==null)s+=`<text class="tr" x="${x}" y="${y}">${lab}</text>`;
+  n.o.forEach(k=>{const ch=n.c[k];if(lab!==null)s+=`<line x1="${x+11}" y1="${y}" x2="${x+dx-11}" y2="${pad+ch.y}" class="tl"/>`;draw(ch,d+1,k)})})(root,-1,null);
+ return `<div class="solfig">${svw(pad*2+(D-1)*dx+12,pad*2+(leaf-1)*dy,s)}</div>`}
+// 格子に「そこまでの道順の数」を書きこんだ図
+function gridNumFig(w,h,o={}){const f=gridPaths(w,h,o);const u=Math.min(52,330/Math.max(w,h)),pad=38,W=w*u+pad*2+34,H=h*u+pad*2;let b='';
+ const X=x=>pad+x*u,Y=y=>pad+(h-y)*u;
+ const isB=(a,c)=>o.block&&((o.block[0]+''===a+''&&o.block[1]+''===c+'')||(o.block[1]+''===a+''&&o.block[0]+''===c+''));
+ for(let x=0;x<=w;x++)for(let y=0;y<=h;y++){if(x<w&&!isB([x,y],[x+1,y]))b+=`<line x1="${X(x)}" y1="${Y(y)}" x2="${X(x+1)}" y2="${Y(y)}" class="ln"/>`;
+  if(y<h&&!isB([x,y],[x,y+1]))b+=`<line x1="${X(x)}" y1="${Y(y)}" x2="${X(x)}" y2="${Y(y+1)}" class="ln"/>`}
+ for(let x=0;x<=w;x++)for(let y=0;y<=h;y++){if(x===0&&y===0)continue;b+=`<text class="nm${x===w&&y===h?' big':''}" x="${X(x)+6}" y="${Y(y)-8}" style="text-anchor:start">${f[x][y]}</text>`}
+ b+=`<text class="pl" x="${X(0)-12}" y="${Y(0)+16}">A</text><text class="pl" x="${X(w)+58}" y="${Y(h)-14}">B</text>`;
+ (o.pts||[]).forEach(p=>b+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" class="dot"/><text class="pl" x="${X(p[0])+12}" y="${Y(p[1])+14}">${p[2]}</text>`);
+ return {svg:`<div class="solfig">${svw(W,H,b)}</div>`,f}}
+// 立方体の頂点に数を書きこんだ図
+function boxNumFig(a,b2,c){const u=58,dx=28,dy=-20,W=a*u+b2*dx+70,H=c*u+b2*(-dy)+56,ox=30,oy=H-26;let s='';
+ const P3=(x,y,z)=>[ox+x*u+y*dx,oy-z*u+y*dy];
+ const seg=(p,q,hid)=>{const[x1,y1]=P3(...p),[x2,y2]=P3(...q);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${hid?'ln hid':'ln'}"/>`};
+ for(let x=0;x<=a;x++)for(let y=0;y<=b2;y++)for(let z=0;z<=c;z++){
+  if(x<a)seg([x,y,z],[x+1,y,z],!(y===0||z===c));if(y<b2)seg([x,y,z],[x,y+1,z],!(z===c||x===a));if(z<c)seg([x,y,z],[x,y,z+1],!(y===0||x===a))}
+ for(let x=0;x<=a;x++)for(let y=0;y<=b2;y++)for(let z=0;z<=c;z++){if(!x&&!y&&!z)continue;const v=fact(x+y+z)/(fact(x)*fact(y)*fact(z));const[px,py]=P3(x,y,z);
+  s+=`<text class="nm${x===a&&y===b2&&z===c?' big':''}" x="${px+6}" y="${py-8}">${v}</text>`}
+ const[ax,ay]=P3(0,0,0),[bx,by]=P3(a,b2,c);
+ s+=`<circle cx="${ax}" cy="${ay}" r="5" class="dot"/><text class="pl" x="${ax-14}" y="${ay+8}">A</text><circle cx="${bx}" cy="${by}" r="5" class="dot"/><text class="pl" x="${bx+12}" y="${by+14}">B</text>`;
+ return `<div class="solfig">${svw(W,H,s)}</div>`}
+// サイコロ:目の組と入れかえの数
+function diceGroups(list,n){const g={};list.forEach(d=>{const k=d.slice().sort((a,b)=>b-a).join('、');g[k]=(g[k]||0)+1});return g}
+function permWhy(k,n){const a=k.split('、').map(Number);const u=uniq(a).length;
+ if(n===2)return u===1?'1通り':'大と小の入れかえで2通り';
+ if(u===1)return '1通り';if(u===3)return '3つの数のならびかえなので 3×2×1=6通り';
+ const odd=a.find(x=>a.filter(y=>y===x).length===1);return `大、中、小のどれかが${odd}なので3通り`}
+function sumSplit(list,n,label){const by={};list.forEach(d=>{const s=label(d);(by[s]=by[s]||[]).push(d)});return by}
+// 3つの数の和(和分解)の場合ごとの説明
+function partWhy(x){const u=uniq(x).length;if(u===1)return '1通り';if(u===3)return `3つの数のならびかえと同じなので 3×2×1=6通り`;
+ const odd=x.find(v=>x.filter(y=>y===v).length===1);return `${odd}個になるのがA、B、Cの3人のうちのだれかなので3通り`}
+
+/* ================= 単元 ================= */
+const CH=[{id:1,name:'第1章 順列と組み合わせ'},{id:2,name:'第2章 カードならべ'},{id:3,name:'第3章 数え上げる'}];
+const UNITS=[
+ ['1-1',1,'ならべ方(順列)'],['1-2',1,'条件つきならべ方〈1〉'],['1-3',1,'条件つきならべ方〈2〉'],['1-4',1,'選び方(組み合わせ)〈1〉'],
+ ['1-5',1,'選び方(組み合わせ)〈2〉'],['1-6',1,'選び方(組み合わせ)〈3〉'],['1-7',1,'色玉をならべる'],['1-8',1,'部屋割り'],['1-9',1,'マスター・チャレンジ'],
+ ['2-1',2,'整数をつくる'],['2-2',2,'偶数・5の倍数'],['2-3',2,'3の倍数'],['2-4',2,'6の倍数・9の倍数'],['2-5',2,'4の倍数'],
+ ['2-6',2,'同じ数字がある'],['2-7',2,'同じ数字がとなり合わない'],['2-8',2,'大きい(小さい)方から何番目?'],['2-9',2,'チャレンジ'],
+ ['3-1',3,'支払い〈1〉'],['3-2',3,'支払い〈2〉'],['3-3',3,'支払い〈3〉'],['3-4',3,'色のぬり分け〈1〉'],['3-5',3,'色のぬり分け〈2〉'],
+ ['3-6',3,'色のぬり分け〈3〉'],['3-7',3,'色のぬり分け〈4〉'],['3-8',3,'和分解〈1〉'],['3-9',3,'和分解〈2〉'],['3-10',3,'道順〈1〉'],
+ ['3-11',3,'道順〈2〉'],['3-12',3,'道順〈3〉'],['3-13',3,'道順〈4〉立体'],['3-14',3,'サイコロ'],['3-15',3,'三角形をつくる'],
+ ['3-16',3,'記号を入れる'],['3-17',3,'チャレンジ']
+].map(([id,ch,name])=>({id,ch,name}));
+
+const T=[];
+// via:問題集に解き方がない問題で「どの例題の解き方を使うか」
+const add=(id,src,hint,o,r,mk,via)=>T.push({id,u:id.split('.')[0],src,hint,o,r,mk,via:via||''});
+
+/* ---------- 第1章 ---------- */
+const relayCalc=(n,who='走る人')=>L_(...Array.from({length:n},(_,i)=>`・${i+1}番目に${who} …… ${i===0?`${n}通り`:`${Array.from({length:i},(_,j)=>j+1).join('、')}番目をのぞく${n-i}通り`}`));
+add('1-1.a','例題','1番目に走る人から順に、何通りあるか考えよう。',{n:4},()=>({n:pick([3,5,6,7])}),p=>{const n=p.n,ppl=LET.slice(0,n);
+ const tree=n<=4?L_(`(i) 樹形図で求める`,`Aが1番目の場合の樹形図をかくと、Aが1番目の走る順番は${fact(n-1)}通りあることがわかります。`,treeFig(kperms(ppl.slice(1),n-1).map(x=>['A',...x])),`${ppl.slice(1).join('、')}が1番目の場合も同じ形の樹形図がかけるので、${fact(n-1)}×${n} = ${fact(n)}通り`,'','(ii) 計算で求める'):'';
+ return{q:`${nm(n)}の${n}人でリレーのチームをつくります。走る順番は${BX}通りあります。`,a:fact(n),
+ sol:L_(tree,'次のように考えて計算で求めます。',relayCalc(n),`よって、全部で ${downS(n)} = ${ans(fact(n))}`,PT('ならべ方(順列)の場合の数は n×(n−1)×(n−2)×……×2×1(通り)'))}});
+add('1-1.b','トレーニング(3)','何枚をならべるかだけ考えよう(文字は関係なし)。',{s:'BEGLNO'},()=>({s:shuf('ABDEFGHKMNPRST'.split('')).slice(0,ri(4,7)).sort().join('')}),p=>{const n=p.s.length;return{
+ q:`${cards(p.s.split(''))}の${n}枚のカードがあります。このカードを横一列にならべるとき、${BX}通りのならべ方があります。`,a:fact(n),
+ sol:L_(relayCalc(n,'置くカード'),`よって、${downS(n)} = ${ans(fact(n))}`)}},'1章1 例題(ii)の計算');
+add('1-1.c','トレーニング(2)','第1走者から順に、何通りあるか考えよう。',{n:5,k:5},()=>{const n=ri(5,9);return{n,k:ri(2,Math.min(4,n-1))}},p=>({
+ q:`${p.n}人のリレー選手がいます。第1走者から第${p.k}走者までを決める方法は${BX}通りあります。`,a:P(p.n,p.k),
+ sol:L_(...Array.from({length:p.k},(_,i)=>`・第${i+1}走者 …… ${i?'それまでに決めた人をのぞく':''}${p.n-i}通り`),`よって、${prodS(p.n,p.k)} = ${ans(P(p.n,p.k))}`)}),'1章1 例題(ii)の計算');
+
+const posIdx=(n,pos)=>pos==='c'?(n-1)/2:pos==='l'?0:pos==='r'?n-1:pos-1;
+const posTxt=(n,pos)=>pos==='c'?'まん中':pos==='l'?'左はし':pos==='r'?'右はし':`左から${pos}番目`;
+add('1-2.a','例題①','条件を図に整理してみよう。',{n:5,pos:'c',x:'A'},()=>{const n=ri(4,7);const ps=['l','r',ri(2,n-1)];if(n%2)ps.push('c');return{n,pos:pick(ps),x:pick(LET.slice(0,n))}},p=>{
+ const cells=Array(p.n).fill('');cells[posIdx(p.n,p.pos)]=p.x;const rest=LET.slice(0,p.n).filter(c=>c!==p.x);return{
+ q:`${nm(p.n)}の${p.n}人が横一列にならびます。${p.x}が${posTxt(p.n,p.pos)}にくるならび方は${BX}通りあります。`,a:fact(p.n-1),
+ sol:L_(`${row(cells)} のように${p.x}の場所は決まるから、求めるのは${p.x}をのぞく残り${p.n-1}人(${rest.join('、')})のならび方になります。`,`よって、${downS(p.n-1)} = ${ans(fact(p.n-1))}`)}});
+add('1-2.b','例題②','条件を図に整理してみよう。',{n:5,x:'B',y:'C'},()=>{const n=ri(4,7);const[x,y]=shuf(LET.slice(0,n)).slice(0,2).sort();return{n,x,y}},p=>{
+ const m=Array(p.n-2).fill('');return{q:`${nm(p.n)}の${p.n}人が横一列にならびます。${p.x}と${p.y}が両端にくるならび方は${BX}通りあります。`,a:2*fact(p.n-2),
+ sol:L_(`${row([p.x,...m,p.y])} と ${row([p.y,...m,p.x])} のように、${p.x}と${p.y}の場所は2通りに決まります。`,`このそれぞれに対して、${p.x}と${p.y}をのぞく残り${p.n-2}人のならび方を考えればよいので、`,`(${downS(p.n-2)}) × 2 = ${ans(2*fact(p.n-2))}`)}});
+add('1-2.c','例題③','となりどうしの2人をまとめて1人と考えよう。',{n:5,x:'D',y:'E'},()=>{const n=ri(4,7);const[x,y]=shuf(LET.slice(0,n)).slice(0,2).sort();return{n,x,y}},p=>{
+ const others=LET.slice(0,p.n).filter(c=>c!==p.x&&c!==p.y);return{
+ q:`${nm(p.n)}の${p.n}人が横一列にならびます。${p.x}と${p.y}がとなりどうしになるならび方は${BX}通りあります。`,a:2*fact(p.n-1),
+ sol:L_(`${p.x}と${p.y}をまとめて1人と考えて、${p.n-1}人のならび方を考えます。`,`ただし、${others.join('、')}、${circ(p.x+p.y)} の${p.n-1}人 と ${others.join('、')}、${circ(p.y+p.x)} の${p.n-1}人 のように、${p.x}${p.y}と${p.y}${p.x}は分けて考える必要があります。`,
+  `求めるならび方は、この2つのならび方の和になるので、`,`(${downS(p.n-1)}) × 2 = ${ans(2*fact(p.n-1))}`)}});
+add('1-2.d','トレーニング(1)④','全部のならび方から、となりどうしになるならび方を引こう。',{n:4,x:'B',y:'C'},()=>{const n=ri(4,7);const[x,y]=shuf(LET.slice(0,n)).slice(0,2).sort();return{n,x,y}},p=>({
+ q:`${nm(p.n)}の${p.n}人が横一列にならびます。${p.x}と${p.y}がとなりどうしにならないならび方は${BX}通りあります。`,a:fact(p.n)-2*fact(p.n-1),
+ sol:L_(`全部のならび方は ${downS(p.n)} = ${fact(p.n)}通り`,`${p.x}と${p.y}がとなりどうしになるならび方は、まとめて1人と考えて (${downS(p.n-1)}) × 2 = ${2*fact(p.n-1)}通り`,`よって、${fact(p.n)} − ${2*fact(p.n-1)} = ${ans(fact(p.n)-2*fact(p.n-1))}`)}),'1章2 例題③');
+
+add('1-3.a','例題','男子は男子で、女子は女子で、走る順番を考えよう。',{b:2,g:2},()=>pick([{b:3,g:2},{b:2,g:3},{b:3,g:3},{b:4,g:3},{b:3,g:4},{b:4,g:4}]),p=>{
+ const n=p.b+p.g,both=p.b===p.g,base=fact(p.b)*fact(p.g);
+ const pat=s=>Array.from({length:n},(_,i)=>(i+s)%2?'女':'男').join('→');
+ const bs=`男子${p.b}人の走る順番は ${downS(p.b)} = ${fact(p.b)}通り、女子${p.g}人の走る順番は ${downS(p.g)} = ${fact(p.g)}通り`;
+ return{q:`運動会で男子${p.b}人、女子${p.g}人の${n}人がリレーに出場します。男子と女子が交互に走るとき、走る順番は${BX}通りあります。`,a:both?2*base:base,
+ sol:both?L_('最初に男女どちらが先に走るかで2通りに分かれます。',`ア ${pat(0)}`,`イ ${pat(1)}`,`アのとき、${bs}あるので ${fact(p.b)} × ${fact(p.g)} = ${base}通り`,`イのときも同じなので、走る順番は ${base} + ${base} = ${ans(2*base)}`)
+  :L_(`人数が多い${p.b>p.g?'男子':'女子'}が先に走るしかないので、${pat(p.b>p.g?0:1)} の1通りに決まります。`,`このとき、${bs}。`,`よって、${fact(p.b)} × ${fact(p.g)} = ${ans(base)}`)}});
+add('1-3.b','トレーニング(1)','女子の場所は決まっている。男子は男子で、女子は女子で順番を考えよう。',{b:3,g:2,gp:[2,4]},()=>{const b=ri(2,4),g=ri(2,3),n=b+g;return{b,g,gp:shuf(Array.from({length:n},(_,i)=>i+1)).slice(0,g).sort((x,y)=>x-y)}},p=>{
+ const n=p.b+p.g,cells=Array.from({length:n},(_,i)=>p.gp.includes(i+1)?'女':'男');return{
+ q:`男子${p.b}人、女子${p.g}人の${n}人でリレーのチームをつくります。${p.gp.map(x=>'第'+x).join('、')}走者を女子と決めると、走る順番は${BX}通りあります。`,a:fact(p.b)*fact(p.g),
+ sol:L_(`走る順は ${row(cells)} に決まっています。`,`男子${p.b}人の走る順番は ${downS(p.b)} = ${fact(p.b)}通り、女子${p.g}人の走る順番は ${downS(p.g)} = ${fact(p.g)}通り`,`よって、${fact(p.b)} × ${fact(p.g)} = ${ans(fact(p.b)*fact(p.g))}`)}},'1章3 例題');
+add('1-3.c','トレーニング(2)','男女の並びの形を先に決めて、男子は男子で、女子は女子で考えよう。',{b:4,g:3,k:3},()=>({b:ri(3,5),g:ri(2,4),k:pick([3,3,4])}),p=>{
+ const pats=[0,1].map(s=>Array.from({length:p.k},(_,i)=>(i+s)%2?'女':'男'));let tot=0;const lines=[];
+ pats.forEach((pt,j)=>{let rb=p.b,rg=p.g;const f=pt.map(x=>x==='男'?rb--:rg--);if(f.some(v=>v<=0))return;const v=f.reduce((a,b)=>a*b,1);tot+=v;
+  lines.push(`${KANA[j]} ${pt.join('→')} のとき、男子の並び方 ${prodS(p.b,pt.filter(x=>x==='男').length)}、女子の並び方 ${prodS(p.g,pt.filter(x=>x==='女').length)} で ${v}通り`)});
+ return{q:`${p.b}人の男子と${p.g}人の女子がいます。このうち${p.k}人が、${p.k}人がけのベンチにすわることになりました。男子と女子がとなりどうしになるようにすわるとき、すわり方は${BX}通りあります。`,a:tot,
+ sol:L_('最初に、はしにすわるのが男女どちらかで分けます。',...lines,`よって、${lines.length>1?lines.map(l=>l.match(/で (\d+)通り$/)[1]).join(' + ')+' = ':''}${ans(tot)}`)}},'1章3 例題');
+
+const roleP=['掃除当番','委員','日直','代表','係'];
+const sameN=k=>k===2?'ABとBAのように、選び方としてみれば同じものが2個ずつ':k===3?'ABC、ACB、BAC、BCA、CAB、CBAのように、選び方としてみれば同じものが6個(3×2×1)ずつ':`同じ選び方が${fact(k)}個(${downS(k)})ずつ`;
+add('1-4.a','例題①','ならべ方を数えて、同じ選び方が何個ずつあるかで割ろう。',{n:4,k:2,r:'掃除当番'},()=>{const n=ri(5,9);return{n,k:ri(2,3),r:pick(roleP)}},p=>({
+ q:`${nm(p.n)}の${p.n}人の中から${p.r}を${p.k}人選ぶとき、選び方は${BX}通りあります。`,a:C(p.n,p.k),
+ sol:L_(`${p.n}人の中から${p.k}人を選んでならべるとき、ならべ方は (${prodS(p.n,p.k)} =) ${P(p.n,p.k)}通りあります。`,`しかし、このならべ方の中には、${sameN(p.k)}あります。`,`よって、${P(p.n,p.k)}個を${fact(p.k)}で割れば、選び方が求められます。`,`${Cs(p.n,p.k)} = ${ans(C(p.n,p.k))}`,
+  PT(`ならべ方(順列)は順番を考えますが、選び方(組み合わせ)は順番を考えません。n個から2個の選び方は ${frac('n×(n−1)','2×1')}、3個の選び方は ${frac('n×(n−1)×(n−2)','3×2×1')}`))}));
+add('1-4.b','例題②','「選ぶ人」より「選ばれない人(残り)」を考えるほうが楽なことがある。',{n:4,k:3,r:'掃除当番'},()=>{const n=ri(5,9);return{n,k:n-pick([1,2]),r:pick(roleP)}},p=>{const m=p.n-p.k;return{
+ q:`${nm(p.n)}の${p.n}人の中から${p.r}を${p.k}人選ぶとき、選び方は${BX}通りあります。`,a:C(p.n,p.k),
+ sol:L_('2通りの考え方ができます。',`(i) 「${p.n}人から${p.k}人選ぶ」→「残りの${m}人を選ぶ」と同じなので、${m===1?`${p.n}通り`:`${Cs(p.n,m)} = ${C(p.n,m)}通り`}`,`(ii) ${p.n}人のうちから${p.k}人を選ぶので、${Cs(p.n,p.k)} = ${ans(C(p.n,p.k))}`)}});
+add('1-4.c','トレーニング(2)','2チームを選ぶと試合が1つ決まる。だから「2つの選び方」。',{n:6},()=>({n:ri(4,10)}),p=>({
+ q:`${nm(p.n)}の${p.n}つのチームが総当たり戦を行います。どのチームもほかのチームと1回ずつ当たるとき、全部で${BX}試合あります。`,a:C(p.n,2),
+ sol:L_(`試合の数は、${p.n}チームの中から2チームを選ぶ選び方と同じです(AとBの試合とBとAの試合は同じ)。`,`${Cs(p.n,2)} = ${ans(C(p.n,2),'試合')}`)}),'1章4 例題①');
+
+add('1-5.a','例題','少ない方のグループだけに注目してみよう。',{n:5,a:2,A:'日直',B:'掃除当番'},()=>{const n=ri(6,9),a=ri(2,Math.floor(n/2));const[A,B]=pick([['日直','掃除当番'],['日直','給食当番'],['図書係','保健係']]);return{n,a,A,B}},p=>{const b=p.n-p.a;return{
+ q:`${nm(p.n)}の${p.n}人を、${p.A}${p.a}人と、${p.B}${b}人に分ける方法は${BX}通りあります。`,a:C(p.n,p.a),
+ sol:L_(`${p.A}を決めれば、${p.B}は自動的に決まります。`,`${p.n}人の中から${p.a}人を選ぶので、`,`${Cs(p.n,p.a)} = ${ans(C(p.n,p.a))}`,`<small>※分子の ${prodS(p.n,p.a)} は、1人目、2人目…の選び方。分母の ${downS(p.a)} は、どの順に選んでも同じなので(順番は関係ないため)割ります。</small>`)}});
+
+add('1-6.a','例題①','男女は関係なく、全員の中から選ぶ。',{b:5,g:3,k:3},()=>({b:ri(3,6),g:ri(2,5),k:ri(2,4)}),p=>({
+ q:`${p.b}人の男子と${p.g}人の女子がいます。この中から${p.k}人の代表を選びます。選び方は全部で${BX}通りあります。`,a:C(p.b+p.g,p.k),
+ sol:L_(`${p.b} + ${p.g} = ${p.b+p.g}(人)の中から${p.k}人を選ぶので、`,`${Cs(p.b+p.g,p.k)} = ${ans(C(p.b+p.g,p.k))}`)}));
+add('1-6.b','例題②','まず男子の選び方を考えよう。',{b:5,g:3,x:2,y:1},()=>{const b=ri(3,6),g=ri(3,5);return{b,g,x:ri(1,3),y:ri(1,2)}},p=>({
+ q:`${p.b}人の男子と${p.g}人の女子がいます。この中から男子${p.x}人と女子${p.y}人の代表を選ぶ方法は${BX}通りあります。`,a:C(p.b,p.x)*C(p.g,p.y),
+ sol:L_(`男子${p.x}人の選び方は、${p.x===1?`${p.b}通り`:`${Cs(p.b,p.x)} = ${C(p.b,p.x)}通り`}`,`女子${p.y}人の選び方は、${p.y===1?`${p.g}通り`:`${Cs(p.g,p.y)} = ${C(p.g,p.y)}通り`}`,`よって、${C(p.b,p.x)} × ${C(p.g,p.y)} = ${ans(C(p.b,p.x)*C(p.g,p.y))}`)}));
+
+const COL=['赤','白','黄','青','緑'];
+const ballQ=cs=>cs.map(([c,n])=>`${c}玉${n}個`).join('、');
+add('1-7.a','例題①②','色の違いだけに注目しよう。',{cs:[['赤',3],['白',1]]},()=>{const x=ri(2,6),y=ri(1,4);return{cs:[['赤',x],['白',Math.min(y,x)]]}},p=>{const[[c1,a],[c2,b]]=p.cs;const n=a+b,m=Math.min(a,b),mc=a<=b?c1:c2;return{
+ q:`${ballQ(p.cs)}があります。これら${n}個を一列にならべる方法は${BX}通りあります。`,a:C(n,m),
+ sol:m===1?L_(`一列にならべる${n}個のうち、どれか1個を${mc}玉とすればよいので、${ans(n)}`):L_(`${n}個のうち、${m}個を${mc}玉とすればよいので、`,`${Cs(n,m)} = ${ans(C(n,m))}`)}});
+add('1-7.b','例題③','色の違いだけに注目。1つ目の色、2つ目の色の順に場所を決めよう。',{cs:[['赤',3],['白',2],['黄',1]]},()=>{const t=shuf(COL).slice(0,3);return{cs:[[t[0],ri(2,3)],[t[1],ri(1,3)],[t[2],ri(1,2)]]}},p=>{const cnt=p.cs.map(x=>x[1]),n=sum(cnt),m=multiS(cnt);return{
+ q:`${ballQ(p.cs)}があります。これら${n}個を一列にならべる方法は${BX}通りあります。`,a:m.ans,
+ sol:L_(`まず、${n}個のうち${cnt[0]}個を${p.cs[0][0]}玉とし、次に残りの ${n}−${cnt[0]} = ${n-cnt[0]}(個)のうち${cnt[1]}個を${p.cs[1][0]}玉とすれば、${p.cs[2][0]}玉の位置は自動的に決まります。`,`${m.s} = ${ans(m.ans)}`)}});
+add('1-7.c','チャレンジ(3)','まず「色を自由に3回選ぶ」と考えて、玉が足りないならべ方を引こう。',{cs:[['赤',5],['青',4],['黄',2]],k:3},()=>{const t=shuf(['赤','青','黄','白']).slice(0,3);return{cs:[[t[0],ri(3,5)],[t[1],ri(2,4)],[t[2],ri(1,2)]],k:3}},p=>{
+ const cols=p.cs.map(x=>x[0]);let tot=0;const ng=[];
+ kperms([0,1,2].flatMap(i=>[i,i,i]),3).map(a=>a.join('')).filter((v,i,s)=>s.indexOf(v)===i).forEach(s=>{const a=s.split('').map(Number);const ok=p.cs.every(([c,n],i)=>a.filter(x=>x===i).length<=n);if(ok)tot++;else ng.push(a.map(i=>cols[i]).join(''))});
+ return{q:`${ballQ(p.cs)}があります。これから3個を取り出して、左から順に一列にならべる方法は${BX}通りあります。`,a:tot,
+ sol:L_(`玉が十分あれば、左から順に3色のどれでもよいので 3×3×3 = 27通り`,ng.length?`このうち、玉が足りなくてできないのは ${ng.join('、')} の${ng.length}通り`:'',ng.length?`よって、27 − ${ng.length} = ${ans(tot)}`:`よって ${ans(tot)}`)}},'1章1 例題(ii)の計算');
+
+const roomCases=p=>{const out=[];for(let k=p.ca;k>=1;k--){const r=p.n-k;if(r<1||r>p.cb)continue;out.push(k)}return out};
+add('1-8.a','例題①','⑦室に何人泊まるかで分けて考えよう。',{n:6,ca:3,cb:4},()=>{const n=ri(5,7);for(;;){const ca=ri(2,n-1),cb=ri(2,n-1);if(ca+cb>=n&&ca+cb<2*n-2)return{n,ca,cb}}},p=>{
+ const ks=roomCases(p);const tot=sum(ks.map(k=>C(p.n,k)));const rm=['(i)','(ii)','(iii)','(iv)','(v)'];
+ return{q:`${nm(p.n)}の${p.n}人が⑦室、①室の2部屋に分かれて泊まることになりました。⑦室には${p.ca}人まで、①室には${p.cb}人まで泊まることができます。${p.n}人の泊まり方は、全部で${BX}通りあります。`,a:tot,
+ sol:L_(`⑦室には、${ks.map(k=>`${k}人(①室に${p.n-k}人)`).join('、')}のいずれかになります。`,...ks.map((k,i)=>`${rm[i]} ⑦室が${k}人のとき、${p.n}人の中から${k}人を選ぶので、${k===1?`${p.n}通り`:`${Cs(p.n,k)} = ${C(p.n,k)}通り`}`),`よって、${ks.map(k=>C(p.n,k)).join(' + ')} = ${ans(tot)}`)}});
+add('1-8.b','例題②','AとBがどちらの部屋に泊まるかを考えよう。',{n:6,ca:3,cb:4,x:'A',y:'B'},()=>{const n=ri(5,7);for(;;){const ca=ri(2,n-1),cb=ri(2,n-1);if(ca+cb>=n&&ca+cb<2*n-2){const[x,y]=shuf(LET.slice(0,n)).slice(0,2).sort();return{n,ca,cb,x,y}}}},p=>{
+ const o=p.n-2,rows=[];let tot=0;
+ [['⑦',true],['①',false]].forEach(([rm,inA])=>{for(const s of (inA?Array.from({length:p.ca},(_,i)=>i+1):Array.from({length:p.ca},(_,i)=>p.ca-i))){const nb=p.n-s;if(nb<1||nb>p.cb)continue;const others=inA?s-2:s;if(others<0||others>o)continue;
+  const v=C(o,others);tot+=v;const A=inA?[p.x,p.y].concat(Array(others).fill('□')):Array(others).fill('□'),B=inA?Array(o-others).fill('□'):[p.x,p.y].concat(Array(o-others).fill('□'));
+  const why=(inA?others:o-others)===0?'1通り':(inA?others:o-others)===1?`${o}人の中で1人が${inA?'⑦':'①'}室に泊まるので、${o}通り`:`${inA?'⑦':'①'}室を決めれば${inA?'①':'⑦'}室は決まるので、${Cs(o,inA?others:o-others)} = ${v}通り`;
+  rows.push(`<tr><td>${A.join('、')}</td><td>${B.join('、')}</td><td>${why}</td></tr>`)}});
+ return{q:`${nm(p.n)}の${p.n}人が⑦室、①室の2部屋に分かれて泊まることになりました。⑦室には${p.ca}人まで、①室には${p.cb}人まで泊まることができます。仲よしの${p.x}、${p.y}が同じ部屋に泊まるとき、${p.n}人の泊まり方は${BX}通りあります。`,a:tot,
+ sol:L_(`${p.x}と${p.y}が⑦室に泊まる場合と、①室に泊まる場合に分けて考えます(□は${p.x}、${p.y}以外の人)。`,`<table class="tb"><tr><th>⑦室</th><th>①室</th><th></th></tr>${rows.join('')}</table>`,`よって、${ans(tot)}`)}});
+
+add('1-9.a','チャレンジ1(1)','Aの着順は決まっている。Cが入れる着順を先に決めよう。',{n:4,ap:3,cm:2},()=>{const n=ri(4,6),cm=ri(2,3);return{n,ap:ri(cm+1,n),cm}},p=>{
+ const cells=Array(p.n).fill('');cells[p.ap-1]='A';const rest=fact(p.n-2),tot=p.cm*rest;
+ return{q:`${nm(p.n)}の${p.n}人の選手が競走するとき、Aが${p.ap}着で、Cが${p.cm}着以内になる場合は${BX}通りあります。(同着はないものとします)`,a:tot,
+ sol:L_(`着順を図にすると ${row(cells)}(左から1着、2着…)。Aの場所は決まっています。`,`Cは1〜${p.cm}着のどれかなので${p.cm}通り。`,`残り${p.n-2}人は残りの場所にならぶので ${downS(p.n-2)} = ${rest}通り`,`よって、${p.cm} × ${rest} = ${ans(tot)}`)}},'1章2 例題①');
+add('1-9.b','チャレンジ1(2)','まず男子を1人決めると、女子は「その学年以外」から選ぶことになる。',{gr:6,m:2,f:2},()=>({gr:ri(3,6),m:ri(1,3),f:ri(1,3)}),p=>{const M=p.gr*p.m,F=(p.gr-1)*p.f,t=M*F;return{
+ q:`ある小学校で${p.gr}つの学年から男子${p.m}人、女子${p.f}人ずつの候補者を出し、合計${p.gr*(p.m+p.f)}人の中から男子1人、女子1人の委員を選ぶことになりました。2人の委員を異なる学年から選ぶことにすると、委員の選び方は全部で${BX}通りあります。`,a:t,
+ sol:L_(`男子1人の選び方は、${p.gr}×${p.m} = ${M}通り`,`女子1人は、その男子と異なる学年から選ぶので、(${p.gr}−1)×${p.f} = ${F}通り`,`よって、${M} × ${F} = ${ans(t)}`)}},'1章6 例題②');
+add('1-9.c','チャレンジ2(1)','3点を選べば三角形が1つ決まる。',{n:6},()=>({n:ri(5,9)}),p=>({
+ q:`図のように、円周上に${p.n}個の点があります。これらの点から3点を選び、三角形をつくるとき、三角形は全部で${BX}個つくれます。`,a:C(p.n,3),fig:circleFig(p.n),
+ sol:L_(`円周上の点は、どの3点を選んでも一直線になりません。${p.n}個の点から3点を選ぶので、`,`${Cs(p.n,3)} = ${ans(C(p.n,3),'個')}`)}),'1章4 例題②(ii)');
+add('1-9.d','チャレンジ2(2)','全部の3点の選び方から、同じ直線上の3点(三角形にならない)を引こう。',{a:3,b:4},()=>({a:ri(2,5),b:ri(3,5)}),p=>{const n=p.a+p.b,all=C(n,3),x=C(p.a,3),y=C(p.b,3),t=all-x-y;return{
+ q:`図のように、2本の直線①、②の上に${n}つの点があります。そのうちの3点を頂点とする三角形は全部で${BX}個できます。`,a:t,fig:twoLineFig(p.a,p.b),
+ sol:L_(`${n}点から3点を選ぶ選び方は ${Cs(n,3)} = ${all}通り`,`このうち、①の上だけの3点(${x}通り)と、②の上だけの3点(${y}通り)は一直線になり、三角形になりません。`,`よって、${all} − ${x} − ${y} = ${ans(t,'個')}`)}},'1章4 例題②(ii)');
+add('1-9.e','チャレンジ2(3)','平行四辺形は「横の線2本」と「ななめの線2本」を選ぶと1つ決まる。',{a:4,b:3},()=>({a:ri(3,5),b:ri(2,5)}),p=>{const t=C(p.a,2)*C(p.b,2);return{
+ q:`図のように、${p.a}本の平行な直線と${p.b}本の平行な直線が交わっています。図の中には平行四辺形は${BX}個あります。`,a:t,fig:parFig(p.a,p.b),
+ sol:L_(`${p.a}本から2本の選び方は ${Cs(p.a,2)} = ${C(p.a,2)}通り`,`${p.b}本から2本の選び方は ${Cs(p.b,2)} = ${C(p.b,2)}通り`,`よって、${C(p.a,2)} × ${C(p.b,2)} = ${ans(t,'個')}`)}},'1章6 例題②');
+add('1-9.f','チャレンジ1(4)','先に勝ち(○)をならべ、そのすき間に負け(●)を入れると連敗しない。',{w:3,l:2},()=>{const w=ri(2,5);return{w,l:ri(2,Math.min(3,w+1))}},p=>{const t=C(p.w+1,p.l);return{
+ q:`AとBが${p.w+p.l}回ゲームをします。勝ち負けは1回ごとに必ず決まり、引き分けはないものとします。Aに連敗がないとき、Aが${p.w}勝${p.l}敗となる場合は${BX}通りあります。`,a:t,
+ sol:L_(`Aの勝ち${p.w}回を ${Array(p.w).fill('○').join(' ∧ ')} のようにならべると、∧と両はしの合わせて${p.w+1}か所に負けを入れられます。`,`この${p.w+1}か所から${p.l}か所を選ぶので、${Cs(p.w+1,p.l)} = ${ans(t)}`)}},'1章4 例題');
+
+/* ---------- 第2章 カード ---------- */
+const kq=(cs,k)=>`${cards(cs)}の${cs.length}枚のカードの中から${k}枚をならべて${k}けたの整数をつくります。`;
+const digs=(pool,n,need0)=>{for(;;){const s=shuf(pool).slice(0,n).sort((a,b)=>a-b);if(need0===undefined||s.includes(0)===need0)return s}};
+const PN=['一','十','百','千','万'];
+add('2-1.a','例題①','いちばん大きい位に選べる数に注意!',{cs:[1,2,3,4],k:3},()=>{const n=ri(4,6);return{cs:digs([1,2,3,4,5,6,7,8,9],n),k:n>=5?pick([3,4]):3}},p=>{const n=p.cs.length,a=cardNums(p.cs,p.k).length;
+ const ls=Array.from({length:p.k},(_,i)=>`${PN[p.k-1-i]}の位に選べるのは、${i===0?`${cards(p.cs)}の中から選ぶので${n}通り`:i===1?`残りの${n-1}通り`:`さらに残りの${n-i}通り`}`);return{
+ q:kq(p.cs,p.k)+`できる整数は${BX}通りあります。`,a,sol:L_(...ls,`よって、${prodS(n,p.k)} = ${ans(a)}`)}});
+add('2-1.b','例題②','いちばん大きい位に0は置けない!',{cs:[0,1,2,3],k:3},()=>{const n=ri(4,6);return{cs:digs([0,1,2,3,4,5,6,7,8,9],n,true),k:n>=5?pick([3,4]):3}},p=>{const n=p.cs.length,a=cardNums(p.cs,p.k).length;const nz=p.cs.filter(x=>x);
+ const f=[n-1].concat(Array.from({length:p.k-1},(_,i)=>n-1-i));
+ const ls=Array.from({length:p.k},(_,i)=>`${PN[p.k-1-i]}の位に選べるのは、${i===0?`${cards(nz)}の中から選ぶので${n-1}通り`:i===1?`${PN[p.k-1]}の位で使ったものをのぞいて${n-1}通り(0でもよいため)`:`それまでに使わず残った${n-i}通り`}`);return{
+ q:kq(p.cs,p.k)+`できる整数は${BX}通りあります。`,a,sol:L_(...ls,`よって、${f.join('×')} = ${ans(a)}`)}});
+
+// 一の位で分けて数える(3けた)
+function lastSplit(cs,ends,what){const n=cs.length,has0=cs.includes(0);const parts=[];let tot=0;
+ const z=ends.filter(d=>d===0),nz=ends.filter(d=>d!==0&&cs.includes(d));
+ if(z.length&&has0){const h=n-1,t=n-2,v=h*t;tot+=v;parts.push(`・一の位が0のとき(□□0の形)`+ind(L_(`一の位は、0の1通り`,`百の位は、${cards(cs.filter(x=>x))}のどれかで${h}通り`,`十の位は、残りの${t}通り`,`よって、1×${h}×${t} = ${v}通り`)))}
+ if(nz.length){const h=has0?n-2:n-1,t=n-2,v=nz.length*h*t;tot+=v;parts.push(`・一の位が${nz.join('か')}のとき(${nz.map(d=>'□□'+d).join('または')}の形)`+ind(L_(`一の位は、${nz.join('か')}の${nz.length}通り`,`百の位は、${has0?'0が使えないので':'一の位で使った数をのぞいて'}${h}通り`,`十の位は、残りの${t}通り`,`よって、${nz.length}×${h}×${t} = ${v}通り`)))}
+ return {parts,tot}}
+add('2-2.a','例題(1)','一の位の数を考えよう。',{cs:[0,3,4,5,6],k:3},()=>({cs:digs([0,1,2,3,4,5,6,7,8,9],ri(5,6),Math.random()<.8),k:3}),p=>{const t=cardNums(p.cs,3).filter(x=>x%2===0).length;const r=lastSplit(p.cs,p.cs.filter(d=>d%2===0));return{
+ q:kq(p.cs,p.k)+`このとき、偶数は${BX}通りできます。`,a:t,sol:L_('偶数をつくるには、一の位の数を偶数にします。',...r.parts,`全部で、${r.parts.length>1?r.parts.map(x=>x.match(/= (\d+)通り<\/div>$/)[1]).join(' + ')+' = ':''}${ans(t)}`)}});
+add('2-2.b','例題(2)','一の位の数を考えよう。',{cs:[0,3,4,5,6],k:3},()=>{for(;;){const cs=digs([0,1,2,3,4,5,6,7,8,9],ri(5,6));if(cs.includes(5)||cs.includes(0))return{cs,k:3}}},p=>{const t=cardNums(p.cs,3).filter(x=>x%5===0).length;const r=lastSplit(p.cs,p.cs.filter(d=>d%5===0));return{
+ q:kq(p.cs,p.k)+`このとき、5の倍数は${BX}通りできます。`,a:t,sol:L_('5の倍数をつくるには、一の位の数を0か5にします。',...r.parts,`全部で、${r.parts.length>1?r.parts.map(x=>x.match(/= (\d+)通り<\/div>$/)[1]).join(' + ')+' = ':''}${ans(t)}`)}});
+
+// 3枚の組(和が○の倍数)ごとに数える
+function setsOf(cs,cond){return subsets(cs,3).filter(s=>cond(s)).sort((a,b)=>sum(a)-sum(b)||a[0]-b[0]||a[1]-b[1])}
+const setCnt=s=>s.includes(0)?4:6;
+const setLine=s=>`${sum(s)} = ${s.join('+')} より、${s.includes(0)?'2×2×1 = 4':'3×2×1 = 6'}(通り)`;
+add('2-3.a','例題','3の倍数は、各位の数の和が3の倍数になる。',{cs:[0,1,2,3,4],k:3},()=>({cs:digs([0,1,2,3,4,5,6,7,8],ri(4,6)),k:3}),p=>{const ss=setsOf(p.cs,s=>sum(s)%3===0);const t=sum(ss.map(setCnt));return{
+ q:kq(p.cs,3)+`このとき、3の倍数は${BX}通りできます。`,a:t,
+ sol:L_(`3つの数の和が、${uniq(ss.map(sum)).join('、')}になるときを考えます。`,...ss.map(setLine),`よって、${ss.map(setCnt).join(' + ')} = ${ans(t)}`,`<small>(0が入る組は、百の位に0を置けないので 2×2×1)</small>`)}});
+const numsOfSet=(s,cond)=>uniq(kperms(s,3).filter(a=>a[0]!==0).map(a=>+a.join(''))).filter(cond).sort((a,b)=>a-b);
+add('2-4.a','例題(1)','6の倍数は、各位の数の和が3の倍数で、一の位の数が偶数。',{cs:[0,2,3,4,5],k:3},()=>({cs:digs([0,1,2,3,4,5,6,7,8],5),k:3}),p=>{const ss=setsOf(p.cs,s=>sum(s)%3===0).filter(s=>numsOfSet(s,x=>x%2===0).length);const ls=ss.map(s=>{const ns=numsOfSet(s,x=>x%2===0);return {s,ns}});const t=sum(ls.map(x=>x.ns.length));return{
+ q:kq(p.cs,3)+`このとき、6の倍数は${BX}通りできます。`,a:t,
+ sol:L_('3つの数の和が3の倍数で、しかも一の位の数が偶数であるものなので、',...ls.map(x=>`${sum(x.s)} = ${x.s.join('+')} のとき、${x.ns.join('、')}の${x.ns.length}通り`),`よって、${ls.map(x=>x.ns.length).join(' + ')} = ${ans(t)}`)}});
+add('2-4.b','例題(2)','9の倍数は、各位の数の和が9の倍数。',{cs:[0,2,3,4,5],k:3},()=>{for(;;){const cs=digs([0,1,2,3,4,5,6,7,8,9],5);if(cardNums(cs,3).some(x=>x%9===0))return{cs,k:3}}},p=>{const ss=setsOf(p.cs,s=>sum(s)%9===0);const t=sum(ss.map(setCnt));return{
+ q:kq(p.cs,3)+`このとき、9の倍数は${BX}通りできます。`,a:t,
+ sol:L_('3つの数の和が、9の倍数になればよいので、',...ss.map(setLine),`よって、${ss.map(setCnt).join(' + ')} = ${ans(t)}`)}});
+add('2-5.a','例題','4の倍数は、下2けたが00、04、08か4の倍数。',{cs:[0,1,2,3,4],k:3},()=>({cs:digs([0,1,2,3,4,5,6,7,8],ri(4,5)),k:3}),p=>{
+ const tails=kperms(p.cs,2).filter(a=>(a[0]*10+a[1])%4===0).sort((a,b)=>(a[0]*10+a[1])-(b[0]*10+b[1]));
+ const ls=tails.map(tl=>{const rest=p.cs.filter(x=>!tl.includes(x)||(x===tl[0]&&x===tl[1]&&false)).filter(x=>x!==0);const left=p.cs.slice();tl.forEach(d=>left.splice(left.indexOf(d),1));const can=left.filter(x=>x!==0);return{tl,can}}).filter(x=>x.can.length);
+ const t=sum(ls.map(x=>x.can.length));return{
+ q:kq(p.cs,3)+`このとき、4の倍数は${BX}通りできます。`,a:t,
+ sol:L_('下2けたが4の倍数になればよいので、',`<table class="tb"><tr><th>百</th><th>十</th><th>一</th><th></th></tr>${ls.map(x=>`<tr><td>□</td><td>${x.tl[0]}</td><td>${x.tl[1]}</td><td style="text-align:left">□に入る数は、${x.can.join('、')}の${x.can.length}通り</td></tr>`).join('')}</table>`,`よって、${ls.map(x=>x.can.length).join(' + ')} = ${ans(t)}`)}});
+
+add('2-6.a','例題','同じ数字のカードを1枚以下使うか、2枚使うかに分けて考えよう。',{cs:[0,1,1,2,3],k:3},()=>{const b=digs([0,1,2,3,4,5,6,7],ri(3,4));const d=pick(b.filter(x=>x));return{cs:b.concat(d).sort((a,c)=>a-c),k:3}},p=>{
+ const dup=p.cs.find((x,i)=>p.cs.indexOf(x)!==i),ds=uniq(p.cs),m=ds.length,has0=ds.includes(0);
+ const v1=has0?(m-1)*(m-1)*(m-2):m*(m-1)*(m-2),oth=ds.filter(x=>x!==dup),o=oth.length,o1=oth.filter(x=>x).length,v2=o1+o+o;return{
+ q:`${cards(p.cs)}の${p.cs.length}枚のカードの中から3枚をならべてできる3けたの整数は${BX}通りあります。`,a:v1+v2,
+ sol:L_(`(i) ${card(dup)}が1枚以下のとき`+ind(L_(`${cards(ds)}の${m}枚のカードの中から3枚をならべます。`,`百、十、一の位の順にカードを決めていくので、このとき ${has0?`${m-1}×${m-1}×${m-2}`:`${m}×${m-1}×${m-2}`} = ${v1}通り`)),
+  `(ii) ${card(dup)}が2枚のとき`+ind(L_(`${card(dup)}、${card(dup)}以外に${cards(oth)}の中から1枚を使うので、`,`<table class="tb"><tr><th>百</th><th>十</th><th>一</th><th></th></tr><tr><td>□</td><td>${dup}</td><td>${dup}</td><td>のとき、${o1}通り${has0?'(0は使えない)':''}</td></tr><tr><td>${dup}</td><td>□</td><td>${dup}</td><td>のとき、${o}通り</td></tr><tr><td>${dup}</td><td>${dup}</td><td>□</td><td>のとき、${o}通り</td></tr></table>`,`このとき、${o1} + ${o} + ${o} = ${v2}通り`)),
+  `よって、これらを合わせて、${v1} + ${v2} = ${ans(v1+v2)}`)}});
+
+function noAdj(ms){const s=new Set();kperms(ms,ms.length).forEach(a=>{if(a.every((x,i)=>!i||a[i-1]!==x))s.add(a.join(''))});return [...s].sort()}
+const msList=[[1,1,2,2,3],[1,1,1,2,2,2,3],[1,1,2,2,3,3],[1,1,1,2,2,3],[1,2,2,3,3],[1,1,2,3,3],[1,1,1,2,3,3],[1,1,2,2,2,3]];
+const msTree=L=>L.length<=18?treeFig(L.map(s=>s.split(''))):`<span class="lst">${L.join('、')}</span>`;
+add('2-7.a','例題①','実際にかいて調べてみよう。',{ms:[1,1,2,2,3],f:1},()=>{const ms=pick(msList);return{ms,f:pick(uniq(ms))}},p=>{const L=noAdj(p.ms).filter(s=>+s[0]===p.f);return{
+ q:`${p.ms.length}個の数字${p.ms.join('、')}を同じ数字がとなり合わないように横一列にならべます。いちばん左側に${p.f}をおいてならべたときのならべ方は${BX}通りあります。`,a:L.length,
+ sol:L_('同じ数字がとなり合わないようにかいて調べます(樹形図)。',msTree(L),`よって、${ans(L.length)}`)}});
+add('2-7.b','例題③','左はしに置く数字で分けて、それぞれかいて調べよう。',{ms:[1,1,2,2,3]},()=>({ms:pick(msList)}),p=>{const all=noAdj(p.ms),ds=uniq(p.ms);const per=ds.map(d=>({d,L:all.filter(s=>+s[0]===d)}));
+ const sameAs={};per.forEach((x,i)=>{const j=per.findIndex(y=>p.ms.filter(v=>v===y.d).length===p.ms.filter(v=>v===x.d).length);if(j<i)sameAs[x.d]=per[j].d});return{
+ q:`${p.ms.length}個の数字${p.ms.join('、')}を同じ数字がとなり合わないように横一列にならべます。ならべ方は、全部で${BX}通りあります。`,a:all.length,
+ sol:L_('いちばん左側におく数字で分けて、かいて調べます。',...per.map(x=>sameAs[x.d]!==undefined?`・いちばん左側に${x.d}をおいたときも、${sameAs[x.d]}のときと同じく${x.L.length}通り`:`・いちばん左側に${x.d}をおいたとき … ${x.L.length}通り`+(x.L.length<=10?treeFig(x.L.map(s=>s.split(''))):'')),`よって、${per.map(x=>x.L.length).join(' + ')} = ${ans(all.length)}`)}});
+
+// 何番目:百の位→十の位の順に数をかぞえる
+function rankWalk(ns,N,big){const L=big?ns.slice().reverse():ns.slice();const tgt=L[N-1];const lines=[];
+ const hs=uniq(L.map(x=>String(x)[0]));let acc=0;const n0=L.length;
+ for(const h of hs){const g=L.filter(x=>String(x)[0]===h);if(acc+g.length<N){lines.push(`百の位が${h}の数(${h}□□)は、${g.length}個`);acc+=g.length;continue}
+  const ts=uniq(g.map(x=>String(x).slice(0,2)));for(const t of ts){const g2=g.filter(x=>String(x).startsWith(t));if(acc+g2.length<N){lines.push(`${t}□ は${g2.length}個`);acc+=g2.length;continue}
+   const k=N-acc;lines.push(`ここまでで${acc}個なので、${N} − ${acc} = ${k} より、${t}□ の${big?'大きい':'小さい'}方から${k}番目になります。`);lines.push(`${g2.slice(0,k).join('、')} より、${ans(tgt,'')}`);return lines}}return lines}
+add('2-8.a','例題(1)','百の位の数に注目して調べてみよう。',{cs:[0,1,2,3,4],N:15},()=>{const cs=digs([0,1,2,3,4,5,6,7],ri(5,6),true);const n=cardNums(cs,3).length;return{cs,N:ri(8,n-3)}},p=>{const ns=cardNums(p.cs,3),a=ns.slice().reverse()[p.N-1];return{
+ q:kq(p.cs,3)+`大きい方から数えて${p.N}番目の数は${BX}です。`,a,sol:L_('大きい方から、百の位ごとに数えていきます(百の位が決まると、残りは十の位と一の位のならべ方)。',...rankWalk(ns,p.N,true))}});
+add('2-8.b','例題(2)','百の位の数に注目して調べてみよう。',{cs:[0,1,2,3,4],N:20},()=>{const cs=digs([0,1,2,3,4,5,6,7],ri(5,6),true);const n=cardNums(cs,3).length;return{cs,N:ri(8,n-3)}},p=>{const ns=cardNums(p.cs,3),a=ns[p.N-1];return{
+ q:kq(p.cs,3)+`小さい方から数えて${p.N}番目の数は${BX}です。`,a,sol:L_('小さい方から、百の位ごとに数えていきます。',...rankWalk(ns,p.N,false))}});
+add('2-8.c','チャレンジ1(1)','その数より小さい数を、百の位→十の位の順に数えよう。',{cs:[0,1,2,3,4],x:321},()=>{const cs=digs([0,1,2,3,4,5,6,7],5,true);const ns=cardNums(cs,3);return{cs,x:ns[ri(10,ns.length-4)]}},p=>{const ns=cardNums(p.cs,3),r=ns.indexOf(p.x)+1;const s=String(p.x);
+ const hs=uniq(ns.map(y=>String(y)[0])).filter(h=>h<s[0]);const g1=ns.filter(y=>String(y)[0]<s[0]).length;const ts=uniq(ns.filter(y=>String(y)[0]===s[0]).map(y=>String(y).slice(0,2))).filter(t=>t<s.slice(0,2));
+ const g2=ns.filter(y=>String(y)[0]===s[0]&&String(y).slice(0,2)<s.slice(0,2)).length;const last=ns.filter(y=>String(y).slice(0,2)===s.slice(0,2)&&y<=p.x);return{
+ q:kq(p.cs,3)+`このとき、小さい方から数えると${p.x}は${BX}番目の数になります。`,a:r,
+ sol:L_(hs.length?`百の位が${hs.join('、')}の数は、${hs.length}×${g1/hs.length} = ${g1}個`:'',ts.length?`${ts.map(t=>t+'□').join('、')} は、それぞれ${g2/ts.length}個ずつなので ${g2}個`:'',`${s.slice(0,2)}□ の中では、${last.join('、')} より${last.length}番目`,`よって、${[g1,g2].filter(x=>x).concat(last.length).join(' + ')} = ${ans(r,'番目')}`)}},'2章8 例題');
+add('2-9.a','チャレンジ1(2)','2の倍数かつ9の倍数 → 和が9の倍数で、一の位が偶数。',{cs:[0,1,2,3,4,5],k:3},()=>{for(;;){const cs=digs([0,1,2,3,4,5,6,7,8],6);if(cardNums(cs,3).some(x=>x%18===0))return{cs,k:3}}},p=>{const ss=setsOf(p.cs,s=>sum(s)%9===0);const ls=ss.map(s=>({s,ns:numsOfSet(s,x=>x%2===0)}));const t=sum(ls.map(x=>x.ns.length));return{
+ q:kq(p.cs,3)+`このとき、2の倍数であり、9の倍数でもある整数は${BX}通りできます。`,a:t,
+ sol:L_('3つの数の和が9の倍数で、しかも一の位の数が偶数であるものなので、',...ls.map(x=>`${sum(x.s)} = ${x.s.join('+')} のとき、${x.ns.length?x.ns.join('、')+'の'+x.ns.length+'通り':'一の位を偶数にできないので0通り'}`),`よって、${ans(t)}`)}},'2章4 例題(1)');
+add('2-9.b','チャレンジ2(4)','和が等しい2つのペアをつくり、残り1枚が百の位になる。',{cs:[1,2,3,4,5]},()=>{for(;;){const cs=digs([1,2,3,4,5,6,7,8,9],5);const t=cardNums(cs,5).filter(x=>{const s=String(x);return +s[0]+ +s[1]===+s[3]+ +s[4]}).length;if(t)return{cs}}},p=>{
+ const ns=cardNums(p.cs,5).filter(x=>{const s=String(x);return +s[0]+ +s[1]===+s[3]+ +s[4]});const mids={};ns.forEach(x=>{const h=String(x)[2];(mids[h]=mids[h]||[]).push(x)});
+ const ls=Object.keys(mids).map(h=>{const x=String(mids[h][0]);return `百の位が${h}のとき、残りは ${x[0]}と${x[1]}、${x[3]}と${x[4]}(和はどちらも${+x[0]+ +x[1]})の2組。どちらの組を前にするかで2通り、それぞれの組の中の入れかえで2×2通りなので 2×2×2 = 8個`});return{
+ q:`5枚のカード${cards(p.cs)}をならべて5けたの整数をつくります。一万の位の数字と千の位の数字の合計が、十の位の数字と一の位の数字の合計に等しくなるような整数は${BX}個つくることができます。`,a:ns.length,
+ sol:L_('百の位におくカードを決めると、残り4枚を和が等しい2組に分けることになります。',...ls,`よって、${Object.keys(mids).map(()=>'8').join(' + ')} = ${ans(ns.length,'個')}`)}});
+
+/* ---------- 第3章 ---------- */
+const yen=v=>`${v}円玉`;
+function payWays(coins,total,lim){const res=[];(function rec(i,rest,cur){if(i===coins.length){if(rest===0)res.push(cur.slice());return}
+ const c=coins[i],mx=Math.min(Math.floor(rest/c),lim?lim[i]:1e9);for(let x=mx;x>=0;x--){cur.push(x);rec(i+1,rest-x*c,cur);cur.pop()}})(0,total,[]);
+ return res.sort((a,b)=>{for(let i=coins.length-1;i>=0;i--)if(a[i]!==b[i])return b[i]-a[i];return 0})}
+const payTbl=(coins,ws,rows)=>{const cs=coins.map((c,i)=>[c,i]).reverse().slice(0,rows||coins.length);return `<table class="tb">${cs.map(([c,ci])=>`<tr><th>${c}円</th>${ws.map(w=>`<td>${w[ci]}</td>`).join('')}</tr>`).join('')}</table>`};
+add('3-1.a','例題','大きい2種類の硬貨で合計が○円以下になる場合を考えよう。',{coins:[1,5,10],t:20},()=>{for(;;){const set=pick([[1,5,10],[10,50,100],[50,100,500],[5,10,50],[1,5,10]]);const b=set[0];const t=b*pick([10,15,20,25,30,40,60]);const n=payWays(set,t).length;if(n>=4&&n<=26&&!(set[0]===1&&t===20))return{coins:set,t}}},p=>{const ws=payWays(p.coins,p.t);const[s,m,l]=p.coins;return{
+ q:`${p.coins.map(yen).join('、')}を使って合計${p.t}円にする方法は全部で${BX}通りあります。ただし、使わない種類の硬貨があってもよいものとします。`,a:ws.length,
+ sol:L_(`${m}円玉と${l}円玉を使って合計が${p.t}円以下になる方法を考えます。${p.t}円にたりないときは${s}円玉で補います。`,`${l}円玉が多い順に調べると(数字は枚数)`,payTbl(p.coins,ws,2),`以上より、${ans(ws.length)}`)}});
+add('3-2.a','例題','特に、小さい硬貨2種類の枚数(上限)に注意しよう。',{coins:[10,50,100],lim:[14,5,6],t:630},()=>{for(;;){const lim=[ri(8,15),ri(3,6),ri(3,6)];const t=10*ri(30,70);const n=payWays([10,50,100],t,lim).length;if(n>=3&&n<=12)return{coins:[10,50,100],lim,t}}},p=>{const ws=payWays(p.coins,p.t,p.lim);return{
+ q:`${p.coins.map((c,i)=>`${c}円玉が${p.lim[i]}枚`).join('、')}あります。これらを使って、ちょうど${p.t}円を支払う方法は全部で${BX}通りあります。ただし、使わない種類の硬貨があってもよいものとします。`,a:ws.length,
+ sol:L_(`10円玉、50円玉の枚数に注意しながら、100円玉が${Math.max(...ws.map(w=>w[2]))}枚、${Math.max(...ws.map(w=>w[2]))-1}枚、……の順に調べていきます。条件をみたすのは以下の場合です(数字は枚数)。`,payTbl(p.coins,ws),`以上より、${ans(ws.length)}`)}});
+function payable(cs){let s=new Set([0]);cs.forEach(([v,n])=>{const nx=new Set();s.forEach(x=>{for(let i=0;i<=n;i++)nx.add(x+v*i)});s=nx});s.delete(0);return [...s].sort((a,b)=>a-b)}
+const amt=(v,n)=>Array.from({length:n+1},(_,i)=>v*i+'円').join('、');
+add('3-3.a','例題①','支払い方が異なれば、金額も異なる場合。',{cs:[[1,2],[10,2],[100,2]]},()=>{const set=pick([[1,10,100],[10,100,500],[1,5,50]]);return{cs:set.map(v=>[v,ri(1,3)])}},p=>{const a=payable(p.cs).length,f=p.cs.map(x=>x[1]+1);const all=f.reduce((x,y)=>x*y,1);return{
+ q:`${p.cs.map(([v,n])=>`${yen(v)}が${n}枚`).join('、')}あります。これらの硬貨を使ってちょうど支払うことのできる金額は全部で${BX}通りあります。`,a,
+ sol:L_(...p.cs.map(([v,n])=>`${yen(v)}${n}枚でつくれる金額は ${amt(v,n)} の${n+1}通り`),`支払い方が異なれば金額も異なるので、支払うことのできる金額は ${f.join('×')} = ${all}通りです。`,`ただし、0円はのぞくので、${all} − 1 = ${ans(a)}`)}});
+add('3-3.b','例題②','同じ金額になる組(重複)に注意しよう。',{cs:[[1,2],[50,2],[100,2]]},()=>pick([{cs:[[1,ri(1,3)],[50,ri(1,3)],[100,ri(1,3)]]},{cs:[[10,ri(2,4)],[50,ri(1,3)],[100,ri(1,2)]]},{cs:[[1,ri(1,4)],[5,ri(1,3)],[10,ri(1,2)]]}]),p=>{const a=payable(p.cs),r=p.cs;
+ const big=[0].concat(payable(r.slice(1))),small=r[0][1]+1;return{
+ q:`${r.map(([v,n])=>`${yen(v)}が${n}枚`).join('、')}あります。これらの硬貨を使ってちょうど支払うことのできる金額は全部で${BX}通りあります。`,a:a.length,
+ sol:L_(`今度は、${r[1][0]}円玉${r[2][0]/r[1][0]}枚でも${r[2][0]}円になるので、重複に注意します。`,`${r[1][0]}円玉${r[1][1]}枚と${r[2][0]}円玉${r[2][1]}枚でつくれる金額は、${big.map(x=>x+'円').join('、')}の${big.length}通りです。`,`${r[0][0]}円玉${r[0][1]}枚でつくれる金額は、${amt(r[0][0],r[0][1])}の${small}通りです。`,`よって、0円をのぞくので、${big.length}×${small} − 1 = ${ans(a.length)}`)}});
+
+const colNames=['赤','青','黄','緑','白','黒'];
+const cn=k=>colNames.slice(0,k).join('、');
+const deg=(L,i)=>L.adj.filter(e=>e.includes(i)).length;
+const nbr=(L,i,j)=>L.adj.some(e=>(e[0]===i&&e[1]===j)||(e[0]===j&&e[1]===i));
+// 順に色を決める説明(となりが多い部分から。できなければ null)
+function seqColor(L,k){const n=L.r.length;const first=L.r.map((_,i)=>i).sort((a,b)=>deg(L,b)-deg(L,a)||a-b)[0];
+ const tryOrd=ord=>{const f=ord.map((i,t)=>k-ord.slice(0,t).filter(j=>nbr(L,i,j)).length);
+  const ok=ord.every((i,t)=>{const pn=ord.slice(0,t).filter(j=>nbr(L,i,j));return pn.every((a,x)=>pn.every((b,y)=>x===y||nbr(L,a,b)))});return ok?{ord,f}:null};
+ let r=tryOrd([first].concat(L.r.map((_,i)=>i).filter(i=>i!==first)));
+ if(!r){const ord=[first];while(ord.length<n){const c=L.r.map((_,i)=>i).filter(i=>!ord.includes(i)).sort((a,b)=>ord.filter(j=>nbr(L,b,j)).length-ord.filter(j=>nbr(L,a,j)).length||a-b)[0];ord.push(c)}r=tryOrd(ord)}
+ if(!r||r.f.reduce((a,b)=>a*b,1)!==colorings(L,k,0))return null;
+ return L_(...r.ord.map((i,t)=>{const pn=r.ord.slice(0,t).filter(j=>nbr(L,i,j)).map(j=>L.r[j].l);return `${L.r[i].l}には、${t===0?`${k}色の中から1色を選ぶので`:pn.length?`${pn.join('と')}にぬった以外の色を選ぶので`:`どの色を選んでもよいので`}${r.f[t]}通り`}),`よって、色のぬり方は、${r.f.join('×')} = ${ans(r.f.reduce((a,b)=>a*b,1))}`)}
+// 同じ色にする部分ごとに分ける(問題集のアエのような書き方)
+function groupSol(L,k,m){const n=L.r.length,out={};const c=Array(n);
+ (function rec(i){if(i===n){if(m&&new Set(c).size!==m)return;const cl={};c.forEach((x,j)=>{(cl[x]=cl[x]||[]).push(j)});
+  const gs=Object.values(cl).sort((a,b)=>b.length-a.length||a[0]-b[0]);const key=gs.map(g=>g.length>1?circ(g.map(j=>L.r[j].l).join('')):L.r[g[0]].l).join('、');out[key]=(out[key]||0)+1;return}
+  for(let x=0;x<k;x++){if(L.adj.some(([a,b])=>(a===i&&b<i&&c[b]===x)||(b===i&&a<i&&c[a]===x)))continue;c[i]=x;rec(i+1)}})(0);return out}
+const grpLines=(o,k,m)=>Object.keys(o).map(key=>`(${key})のとき、${prodS(k,m)} = ${o[key]}通り`);
+add('3-4.a','例題','となり合っている数が多い部分から考えてみよう。',{L:'L3'},()=>({L:pick(['L4e','L5c','L4f'])}),p=>{const L=LAY[p.L],k=L.r.length,a=colorings(L,k,k);
+ const ord=L.r.map((_,i)=>i).sort((x,y)=>deg(L,y)-deg(L,x)||x-y);const cs=colNames.slice(0,k);return{
+ q:`図のような${k}つの部分${L.r.map(r=>r.l).join('、')}を${cn(k)}の${k}色すべてを使ってぬり分けます。ぬり方は全部で${BX}通りあります。`,a,fig:layFig(p.L),
+ sol:L_(`${L.r[ord[0]].l}には${cs.join('、')}のどれを使ってもよいので${k}通りです。`,`${L.r[ord[0]].l}に${cs[0]}をぬると、${cs.slice(1).join('と')}の${k-1}色が残ります。`,...ord.slice(1).map((i,t)=>`${L.r[i].l}には、残りの${k-1-t}色${k-1-t>1?'のどれを使ってもよいので':'なので'}${k-1-t}通りです。`),`よって、色のぬり方は、${downS(k)} = ${ans(a)}`)}});
+add('3-5.a','例題','部分の数より色が少ない → どこかが同じ色になる。',{L:'L4a',k:3},()=>pick([{L:'L4b',k:3},{L:'L5b',k:4},{L:'L4c',k:3},{L:'L5a',k:4},{L:'L5d',k:4},{L:'LX',k:3}]),p=>{const L=LAY[p.L],n=L.r.length,a=colorings(L,p.k,p.k),g=groupSol(L,p.k,p.k),keys=Object.keys(g);return{
+ q:`図のような${n}つの部分${L.r.map(r=>r.l).join('、')}に${cn(p.k)}の${p.k}色${p.k<n?'すべて':''}を使って、となり合う部分はちがう色になるようにぬり分けます。ぬり方は全部で${BX}通りあります。`,a,fig:layFig(p.L),
+ sol:keys.length===1?L_(`${n}つの部分を${p.k}色でぬり分けるので、2つの部分だけ同じ色になります。`,`となり合う部分は同じ色にできないので、${keys[0].match(/<span class="ci">(.*?)<\/span>/)[1].split('').join('と')}が同じ色になります。`,`つまり、(${keys[0]})の${p.k}つの部分を${p.k}色でぬり分けることになるので、`,`${downS(p.k)} = ${ans(a)}`)
+  :L_(`${n}つの部分を${p.k}色でぬり分けるので、となり合わない部分を同じ色にします。同じ色にできる組は${keys.length}通りあります。`,...grpLines(g,p.k,p.k),`よって、${keys.map(k=>g[k]).join(' + ')} = ${ans(a)}`)}},'');
+add('3-6.a','例題','となり合っている数が多い部分から考えて、順に色を選んでいこう。',{L:'L4c',k:4},()=>pick([{L:'L3',k:4},{L:'L4d',k:4},{L:'L4a',k:4},{L:'L4b',k:4},{L:'L5a',k:4},{L:'L4f',k:3},{L:'L4e',k:4},{L:'L5b',k:4}]),p=>{const L=LAY[p.L],n=L.r.length,a=colorings(L,p.k,0);
+ const s=seqColor(L,p.k);const g=s?null:groupSol(L,p.k,0);return{
+ q:`図のような${n}つの部分${L.r.map(r=>r.l).join('、')}に${cn(p.k)}の${p.k}色を使って、となり合う部分はちがう色になるようにぬり分けます。また、同じ色を何回使っても、使わない色があってもかまいません。ぬり方は${BX}通りあります。`,a,fig:layFig(p.L),
+ sol:s||L_('同じ色にする部分の組み合わせで分けて数えます。',...Object.keys(g).map(key=>`(${key})のとき、${g[key]}通り`),`よって、${ans(a)}`)}});
+add('3-7.a','例題②','同じ色をぬるところはどこなのかを考えよう。',{L:'L5a',k:5,m:4},()=>pick([{L:'LX',k:4,m:3},{L:'L5a',k:4,m:4},{L:'L4f',k:4,m:3},{L:'L5d',k:5,m:4},{L:'L4a',k:4,m:3}]),p=>{const L=LAY[p.L],n=L.r.length,a=colorings(L,p.k,p.m),g=groupSol(L,p.k,p.m),keys=Object.keys(g);
+ const pairs=keys.map(k=>k.match(/<span class="ci">(.*?)<\/span>/)[1].split('').join('と'));return{
+ q:`図の${L.r.map(r=>r.l).join('、')}のさかい目がはっきりするように、${cn(p.k)}の${p.k}色のうち${p.m}色を使ってぬり分ける方法は${BX}通りあります。`,a,fig:layFig(p.L),
+ sol:L_(`${pairs.join('、')}が同じ色になる${keys.length}通りがあります。`,`(${keys[0]})のとき、${prodS(p.k,p.m)} = ${g[keys[0]]}通り`,keys.length>1?`${keys.slice(1).map(k=>`(${k})`).join('、')}も同じ。`:'',`よって、${g[keys[0]]} × ${keys.length} = ${ans(a)}`)}});
+add('3-7.b','例題③','同じ色をぬるところはどこなのかを考えよう。',{L:'L5a',k:5,m:3},()=>pick([{L:'LX',k:4,m:2},{L:'L5a',k:4,m:3},{L:'L4f',k:3,m:2},{L:'L5d',k:4,m:3},{L:'L4f',k:4,m:2}]),p=>{const L=LAY[p.L],a=colorings(L,p.k,p.m),g=groupSol(L,p.k,p.m),keys=Object.keys(g);return{
+ q:`図の${L.r.map(r=>r.l).join('、')}のさかい目がはっきりするように、${cn(p.k)}の${p.k}色のうち${p.m}色を使ってぬり分ける方法は${BX}通りあります。`,a,fig:layFig(p.L),
+ sol:L_(`(${keys[0]})のとき、${prodS(p.k,p.m)} = ${g[keys[0]]}通り`,keys.length>1?`${keys.slice(1).map(k=>`(${k})`).join('、')}のときも同じように${g[keys[0]]}通り`:'',`よって、${keys.length>1?`${g[keys[0]]} × ${keys.length} = `:''}${ans(a)}`)}});
+
+function partitions3(r,mx){const out=[];for(let a=Math.min(r,mx);a>=0;a--)for(let b=Math.min(a,r-a);b>=0;b--){const c=r-a-b;if(c>=0&&c<=b)out.push([a,b,c])}return out}
+const pcnt=x=>{const u=uniq(x).length;return u===1?1:u===3?6:3};
+add('3-8.a','例題','まずA、B、Cに1個ずつ分けて、残りを3つの整数の和で表してみよう。',{n:7,k:3},()=>({n:ri(6,11),k:3}),p=>{const r=p.n-p.k,ps=partitions3(r,r);const t=sum(ps.map(pcnt));return{
+ q:`${p.n}個のりんごをA、B、Cの3人に、それぞれ1個以上で、すべて分ける方法は${BX}通りあります。`,a:t,
+ sol:L_(`それぞれ1個以上分けるので、${p.n} − 1×3 = ${r} より、残りの${r}個の分け方で考えます。`,`${r}を3つの整数の和で表すと、${ps.map((x,i)=>`${KANA[i]||'('+(i+1)+')'}(${x.join('、')})`).join('、')}の${ps.length}つの場合が考えられます。`,
+  ...ps.map((x,i)=>`${KANA[i]||'('+(i+1)+')'}の場合、${partWhy(x)}`),`よって、${ps.map(pcnt).join(' + ')} = ${ans(t)}`)}});
+add('3-8.b','マスター(3)','2人なら、Aの個数を決めればBは自動的に決まる。',{n:6,k:2},()=>({n:ri(5,12),k:2}),p=>({
+ q:`${p.n}個のりんごをA、Bの2人に、それぞれ1個以上で、すべて分ける方法は${BX}通りあります。`,a:p.n-1,
+ sol:L_(`それぞれ1個以上分けるので、Aは1個〜${p.n-1}個のどれかです。Aの個数を決めればBの個数は決まるので、${ans(p.n-1)}`)}),'3章8 例題');
+add('3-9.a','例題','少ない方(みかん)の分け方を決め、たりない分をりんごで補おう。',{a:12,b:3,c:5},()=>{const c=ri(4,7),b=ri(2,Math.min(6,c+1));return{a:3*c-b,b,c}},p=>{const ps=partitions3(p.b,p.c);const t=sum(ps.map(pcnt));return{
+ q:`りんご${p.a}個、みかん${p.b}個をA、B、Cの3人に${p.c}個ずつ分ける分け方は${BX}通りあります。`,a:t,
+ sol:L_(`少ない方のみかんの分け方を決めて、残りをりんごで補うことにします。`,`みかん${p.b}個の分け方は、${ps.map((x,i)=>`${KANA[i]||'('+(i+1)+')'}(${x.join('、')})`).join('、')}の${ps.length}つの場合が考えられます。`,
+  ...ps.map((x,i)=>`${KANA[i]||'('+(i+1)+')'}の場合、${partWhy(x)}`),`よって、${ps.map(pcnt).join(' + ')} = ${ans(t)}`)}});
+
+const chain=(ab,bc)=>({nodes:{A:[0,0],B:[2.4,0],C:[4.4,0]},edges:[['A','B',ab],['B','C',bc]]});
+add('3-10.a','例題①','AからBまでの道順と、BからCまでの道順に分けて数え、かけ算しよう。',{ab:4,bc:3},()=>({ab:ri(2,5),bc:ri(2,5)}),p=>({
+ q:`図のように、A町とB町の間には${p.ab}本の道があり、B町とC町の間には${p.bc}本の道があります。A町からB町を通ってC町まで行く方法は全部で${BX}通りあります。`,a:p.ab*p.bc,fig:townFig(chain(p.ab,p.bc)),
+ sol:L_(`A→Bは${p.ab}通り、B→Cは${p.bc}通りなので、A→B→Cは、${p.ab} × ${p.bc} = ${ans(p.ab*p.bc)}`)}));
+add('3-10.b','例題②','行きと帰りに分けて数え、かけ算しよう。',{ab:4,bc:3},()=>({ab:ri(2,5),bc:ri(2,5)}),p=>{const g=p.ab*p.bc,b=(p.ab-1)*(p.bc-1);return{
+ q:`図のように、A町とB町の間には${p.ab}本、B町とC町の間には${p.bc}本の道があります。A町からB町を通ってC町まで行き、その後B町を通ってA町までもどる方法は全部で${BX}通りあります。ただし、行きに使った道はもどるときには使えません。`,a:g*b,fig:townFig(chain(p.ab,p.bc)),
+ sol:L_(`行きは、${p.ab} × ${p.bc} = ${g}通り`,`もどるときは、行きに使った道は使えないので、C→Bは${p.bc-1}通り、B→Aは${p.ab-1}通りになるので、${p.bc-1} × ${p.ab-1} = ${b}通り`,`よって、行ってもどる方法は、${g} × ${b} = ${ans(g*b)}`)}});
+add('3-10.c','トレーニング(1)②','AからBへ「直接行く」か「Dを通る」かで分けて、最後にB→Cをかけよう。',{ab:1,ad:2,db:2,bc:2},()=>({ab:ri(1,3),ad:ri(1,3),db:ri(2,3),bc:ri(2,3)}),p=>{const t=(p.ab+p.ad*p.db)*p.bc;return{
+ q:`図のような道があります。AからCまで行く方法は全部で${BX}通りあります。ただし、同じ地点を2度通ってはいけません。`,a:t,fig:townFig({nodes:{A:[0,0],D:[1.5,1],B:[3,0],C:[4.6,0]},edges:[['A','B',p.ab],['A','D',p.ad],['D','B',p.db],['B','C',p.bc]]}),
+ sol:L_(`A→Bは、直接行く${p.ab}通りと、Dを通って行く ${p.ad}×${p.db} = ${p.ad*p.db}通りを合わせて ${p.ab+p.ad*p.db}通り`,`B→Cは${p.bc}通りなので、${p.ab+p.ad*p.db} × ${p.bc} = ${ans(t)}`)}},'3章10 例題①');
+
+add('3-11.a','例題①','「遠まわりしないで行く」とは、右か上にしか進めないということ。',{w:4,h:3},()=>({w:ri(3,6),h:ri(2,5)}),p=>{const G=gridNumFig(p.w,p.h),f=G.f;const L1=f[p.w-1][p.h],D1=f[p.w][p.h-1];return{
+ q:`図のように直角に交わっている道があります。AからBまで遠まわりしないで行く道順は${BX}通りあります。`,a:f[p.w][p.h],fig:gridFig(p.w,p.h),
+ sol:L_('右か上にしか進めないので、ある交差点までの道順は「左から来る場合」と「下から来る場合」を合わせた数になります。','このようにすべての交差点について、左と下の数の和を計算し、数をうめていきます。',G.svg,`よって、AからBまでの道順は、Bの左から行く場合(${L1}通り)と下から行く場合(${D1}通り)を合わせて、${L1} + ${D1} = ${ans(f[p.w][p.h])}`)}});
+add('3-11.b','例題②','AからCまでの道順と、CからBまでの道順を分けて求めよう。',{w:4,h:3,c:[2,1]},()=>{const w=ri(3,6),h=ri(3,5);return{w,h,c:[ri(1,w-1),ri(1,h-1)]}},p=>{const G1=gridNumFig(p.c[0],p.c[1]),G2=gridNumFig(p.w-p.c[0],p.h-p.c[1]);
+ const a1=G1.f[p.c[0]][p.c[1]],a2=G2.f[p.w-p.c[0]][p.h-p.c[1]];const lab=(g,A,B)=>g.svg.replace('>A</text>',`>${A}</text>`).replace('>B</text>',`>${B}</text>`);return{
+ q:`図のように直角に交わっている道があります。AからCを通りBまで遠まわりしないで行く道順は${BX}通りあります。`,a:a1*a2,fig:gridFig(p.w,p.h,{pts:[[p.c[0],p.c[1],'C']]}),
+ sol:L_('AからCまでの道順とCからBまでの道順を分けて求めます。',`<div class="two"><div>・AからCまで … ${a1}通り${lab(G1,'A','C')}</div><div>・CからBまで … ${a2}通り${lab(G2,'C','B')}</div></div>`,`よって、${a1} × ${a2} = ${ans(a1*a2)}`)}});
+add('3-12.a','例題','通れない道(CD間)を消して考えてみよう。',{w:3,h:3,blk:[[2,1],[2,2]]},()=>{const w=ri(3,5),h=ri(3,4);if(Math.random()<.5){const x=ri(1,w-1),y=ri(1,h-2);return{w,h,blk:[[x,y],[x,y+1]]}}const x=ri(1,w-2),y=ri(1,h-1);return{w,h,blk:[[x,y],[x+1,y]]}},p=>{
+ const[c,d]=p.blk;const G=gridNumFig(p.w,p.h,{block:p.blk,pts:[[c[0],c[1],'C'],[d[0],d[1],'D']]});return{
+ q:`図のように直角に交わっている道があります。CとDの間が工事中で通行できないとき、AからBまで遠まわりしないで行く道順は${BX}通りです。`,a:G.f[p.w][p.h],fig:gridFig(p.w,p.h,{pts:[[c[0],c[1],'C'],[d[0],d[1],'D']],block:p.blk}),
+ sol:L_('CD間を消してみると、道は下の図のようになります。交差点に「左の数+下の数」を書きこんでいきます(CD間からは数が来ない)。',G.svg,`よって、${ans(G.f[p.w][p.h])}`)}});
+add('3-12.b','マスター(2)③','Qを通れないので、Qの数を0にして書きこもう。',{w:5,h:4,q:[3,2]},()=>{const w=ri(4,6),h=ri(3,5);return{w,h,q:[ri(1,w-1),ri(1,h-1)]}},p=>{const G=gridNumFig(p.w,p.h,{avoid:p.q,pts:[[p.q[0],p.q[1],'Q']]});return{
+ q:`図のように直角に交わっている道があります。Qを通らずに、AからBまで遠まわりしないで行く道順は${BX}通りあります。`,a:G.f[p.w][p.h],fig:gridFig(p.w,p.h,{pts:[[p.q[0],p.q[1],'Q']]}),
+ sol:L_('Qは通れないので、Qに書く数を0にして、左の数+下の数を書きこんでいきます。',G.svg,`よって、${ans(G.f[p.w][p.h])}`)}},'3章12 例題');
+add('3-13.a','例題','2つの辺が合流するときは前の数を2つたした数、3つの辺なら3つたした数を書く。',{a:2,b:1,c:1},()=>pick([{a:3,b:1,c:1},{a:4,b:1,c:1},{a:2,b:2,c:1},{a:3,b:2,c:1},{a:5,b:1,c:1}]),p=>{const t=fact(p.a+p.b+p.c)/(fact(p.a)*fact(p.b)*fact(p.c));const n=p.a*p.b*p.c;return{
+ q:`図のように、立方体を${n}個つなげた立体があります。この辺の上をAからBまで遠まわりをしないで進む方法は${BX}通りあります。`,a:t,fig:boxFig(p.a,p.b,p.c),
+ sol:L_('それぞれの頂点に、そこまでの進み方の数を書いていきます(立方体1個なら、Aと反対側の頂点は 2+2+2 = 6)。',boxNumFig(p.a,p.b,p.c),`よって、${ans(t)}`)}});
+
+const D3=n=>n===3?'大、中、小の3個':'大、小の2個';
+function diceSol(list,n,keyFn,keyName){const by={};list.forEach(d=>{const k=keyFn(d);(by[k]=by[k]||[]).push(d)});const ks=Object.keys(by).map(Number).sort((a,b)=>a-b);const rm=['(i)','(ii)','(iii)','(iv)','(v)','(vi)','(vii)','(viii)','(ix)','(x)','(xi)'];
+ const parts=ks.map((k,i)=>{const g=diceGroups(by[k],n);const gk=Object.keys(g);
+  return `${rm[i]} ${keyName}が${k}のとき`+ind(gk.length===1?`(${gk[0]})より、${g[gk[0]]}通り`:L_(gk.map((x,j)=>`${KANA[j]}(${x})`).join(' '),...gk.map((x,j)=>`${KANA[j]}は${permWhy(x,n)}`),`よって、${gk.map(x=>g[x]).join(' + ')} = ${by[k].length}通り`))});
+ return {parts,ks,by}}
+add('3-14.a','例題','3個の目の和は18(=6×3)以下。大きい方から調べよう。',{n:3,x:16},()=>pick([{n:3,x:ri(14,16)},{n:2,x:ri(8,10)},{n:3,x:ri(4,5),lt:true}]),p=>{const ok=dice(p.n).filter(d=>p.lt?sum(d)<=p.x:sum(d)>=p.x);const r=diceSol(ok,p.n,sum,'和');return{
+ q:`${D3(p.n)}のサイコロを同時に投げるとき、出た目の数の和が${p.x}${p.lt?'以下':'以上'}になるのは${BX}通りあります。`,a:ok.length,
+ sol:L_(`出た目の和が${r.ks.join('、')}のときを調べます。`,...r.parts,`これらを合わせて、${r.ks.map(k=>r.by[k].length).join(' + ')} = ${ans(ok.length)}`)}});
+add('3-14.b','トレーニング(1)','和の大きい方から、目の組を書き出そう。',{n:2,x:9},()=>({n:2,x:ri(7,10)}),p=>{const ok=dice(2).filter(d=>sum(d)>=p.x);const r=diceSol(ok,2,sum,'和');return{
+ q:`大、小の2個のサイコロを同時に投げるとき、出た目の数の和が${p.x}以上になるのは${BX}通りあります。`,a:ok.length,
+ sol:L_(`出た目の和が${r.ks.join('、')}のときを調べます。`,...r.parts,`これらを合わせて、${r.ks.map(k=>r.by[k].length).join(' + ')} = ${ans(ok.length)}`)}},'3章14 例題');
+add('3-14.c','トレーニング(2)','和が○、○、○のそれぞれで、目の組を書き出そう。',{lo:5,hi:7},()=>{const lo=ri(4,7);return{lo,hi:lo+ri(1,2)}},p=>{const ok=dice(3).filter(d=>sum(d)>=p.lo&&sum(d)<=p.hi);const r=diceSol(ok,3,sum,'和');return{
+ q:`大、中、小の3個のサイコロを同時に投げるとき、出た目の数の和が${p.lo}以上${p.hi}以下になるのは${BX}通りあります。`,a:ok.length,
+ sol:L_(`出た目の和が${r.ks.join('、')}のときを調べます。`,...r.parts,`これらを合わせて、${r.ks.map(k=>r.by[k].length).join(' + ')} = ${ans(ok.length)}`)}},'3章14 例題');
+add('3-14.d','マスター(1)(5)②','目の組を書き出して、大中小の入れかえを数えよう。',{n:3,k:'p',x:12},()=>pick([{n:3,k:'p',x:pick([6,8,12,18,24])},{n:2,k:'m',x:5},{n:2,k:'e'},{n:3,k:'s',x:pick([10,11,12])}]),p=>{
+ const all=dice(p.n),pr=d=>d.reduce((a,b)=>a*b,1);const f={p:d=>pr(d)===p.x,m:d=>pr(d)%p.x===0,e:d=>pr(d)%2===0,s:d=>sum(d)===p.x}[p.k];const ok=all.filter(f);
+ const desc={p:`出た目の数の積が${p.x}になる`,m:`出た目の数の積が${p.x}の倍数になる`,e:'出た目の数の積が偶数になる',s:`出た目の数の和が${p.x}になる`}[p.k];
+ let sol;if(p.k==='e')sol=L_(`積が奇数になるのは、全部の目が奇数(1、3、5)のときで ${Array(p.n).fill(3).join('×')} = ${3**p.n}通り`,`全部の目の出方は ${Array(p.n).fill(6).join('×')} = ${6**p.n}通りなので、${6**p.n} − ${3**p.n} = ${ans(ok.length)}`);
+ else if(p.k==='m')sol=L_(`積が${p.x}の倍数になるのは、大か小の少なくとも一方が${p.x}のときです。`,`大が${p.x}のとき、小は何でもよいので6通り。大が${p.x}以外(5通り)のとき、小は${p.x}の1通りで5通り。`,`よって、6 + 5 = ${ans(ok.length)}`);
+ else{const g=diceGroups(ok,p.n);const gk=Object.keys(g);sol=L_(`目の組を書き出すと、${gk.map((x,j)=>`${KANA[j]}(${x})`).join(' ')}`,...gk.map((x,j)=>`${KANA[j]}は${permWhy(x,p.n)}`),`よって、${gk.map(x=>g[x]).join(' + ')} = ${ans(ok.length)}`)}
+ return{q:`${D3(p.n)}のサイコロを同時に投げるとき、${desc}目の出方は${BX}通りあります。`,a:ok.length,sol}},'3章14 例題');
+
+function triCount(st){const s=new Set();subsets(st,3).forEach(([a,b,c])=>{const x=[a,b,c].sort((p,q)=>p-q);if(x[0]+x[1]>x[2])s.add(x.join(','))});return [...s].map(t=>t.split(',').map(Number))}
+const triSol=ts=>{const by={};ts.forEach(t=>{(by[t[2]]=by[t[2]]||[]).push(`${t[1]}+${t[0]}`)});return L_('いちばん長い辺を決めて考えます。(いちばん長い辺)…(他の2辺)で表すと、',...Object.keys(by).sort((a,b)=>b-a).map(k=>`${k} … ${by[k].join('、')}`))};
+add('3-15.a','例題','三角形の2辺の長さの和は、他の1辺の長さより長くなる。',{st:[2,3,4,5,6]},()=>{for(;;){const st=shuf(Array.from({length:12},(_,i)=>i+2)).slice(0,5).sort((a,b)=>a-b);const n=triCount(st).length;if(n>=3&&n<=9)return{st}}},p=>{const ts=triCount(p.st);return{
+ q:`長さが${p.st.join('cm、')}cmの竹ひごが1本ずつあります。この中から3本取り出して三角形をつくると、全部で${BX}種類の三角形ができます。`,a:ts.length,
+ sol:L_(triSol(ts),`以上より、${ans(ts.length,'種類')}`)}});
+add('3-15.b','マスター(2)(6)','同じ長さの竹ひごがある。同じ長さの組は1種類として数える。',{st:[5,5,7,8,13]},()=>{for(;;){const b=shuf(Array.from({length:11},(_,i)=>i+3)).slice(0,4);const st=b.concat(pick(b)).sort((a,c)=>a-c);const n=triCount(st).length;if(n>=3&&n<=9)return{st}}},p=>{const ts=triCount(p.st);return{
+ q:`長さが${p.st.join('cm、')}cmの5本の竹ひごがあります。この中から3本を使って三角形をつくると、全部で${BX}種類の三角形ができます。`,a:ts.length,
+ sol:L_(triSol(ts),`以上より、${ans(ts.length,'種類')}`)}},'3章15 例題');
+
+const SY=['○','×','△'];
+function symFill(row){let cnt=0;const a=row.slice();(function rec(i){if(i===a.length){cnt++;return}
+ const tryV=v=>{if(i>0&&a[i-1]===v)return;if(i+1<a.length&&row[i+1]&&row[i+1]===v)return;a[i]=v;rec(i+1)};
+ if(row[i]){if(i>0&&a[i-1]===row[i])return;a[i]=row[i];rec(i+1);return}SY.forEach(tryV);a[i]=null})(0);return cnt}
+// 記号の入っていない□のまとまりごとに、樹形図で調べる
+function symSegs(row){const segs=[];let i=0;while(i<row.length){if(row[i]){i++;continue}let j=i;while(j<row.length&&!row[j])j++;segs.push([i,j-1]);i=j}
+ return segs.map(([s,e])=>{const L=row[s-1]||null,R=row[e+1]||null;const paths=[];(function rec(cur){if(cur.length===e-s+1){if(!R||cur[cur.length-1]!==R)paths.push(cur.slice());return}
+  SY.forEach(v=>{const prev=cur.length?cur[cur.length-1]:L;if(prev===v)return;cur.push(v);rec(cur);cur.pop()})})([]);return{s,e,L,R,paths}})}
+const symQ=row=>`○、×、△の3種類の記号を、横にならんだ${row.length}つの□の中に書き入れるのに、となり合う□の中には同じ記号を入れないことにします。図のあいている□の中に記号を入れる方法は${BX}通りあります。ただし、使わない記号があってもよいものとします。`;
+const symRand=()=>{for(;;){const n=ri(5,6),row=Array(n).fill(null),k=ri(1,3);shuf(Array.from({length:n},(_,i)=>i)).slice(0,k).forEach(i=>row[i]=pick(SY));if(row.every((v,i)=>!v||!row[i-1]||row[i-1]!==v)){const c=symFill(row);if(c>=2&&c<=48)return{row}}}};
+const symSol=row=>{const sg=symSegs(row),a=symFill(row);const where=g=>g.s===g.e?`${g.s+1}番目の□`:`${g.s+1}〜${g.e+1}番目の□`;
+ return L_(`記号が入っている□のとなりから、あいている□のまとまりごとに樹形図をかいて調べます。`,...sg.map(g=>`・${where(g)}(${g.L?`左は${g.L}`:'左はし'}${g.R?`、右は${g.R}`:''}) … ${g.paths.length}通り`+(g.paths.length<=12?treeFig(g.paths):'')),`よって、${sg.length>1?sg.map(g=>g.paths.length).join(' × ')+' = ':''}${ans(a)}`)};
+add('3-16.a','例題①','実際に書いて調べてみよう。',{row:[null,null,'○',null,'○']},symRand,p=>({q:symQ(p.row),a:symFill(p.row),fig:symFig(p.row),sol:symSol(p.row)}));
+add('3-16.b','例題②','実際に書いて調べてみよう。',{row:['△',null,null,null,'△']},symRand,p=>({q:symQ(p.row),a:symFill(p.row),fig:symFig(p.row),sol:symSol(p.row)}));
+
+add('3-17.a','チャレンジ2(3)①','だれが勝つか(人)と、何で勝つか(グー・チョキ・パー)をかけ算。',{n:3},()=>({n:pick([2,4])}),p=>({
+ q:`${nm(p.n)}の${p.n}人がじゃんけんを1回します。だれか1人だけが勝つじゃんけんの出し方は全部で${BX}通りあります。`,a:p.n*3,
+ sol:L_(`勝つ人の選び方は${p.n}通り。勝つ手はグー、チョキ、パーの3通り(勝つ手が決まれば、負ける人の手は決まる)。`,`よって、${p.n} × 3 = ${ans(p.n*3)}`)}),'1章6 例題②');
+add('3-17.b','チャレンジ2(3)②','全部の出し方から「勝ち負けが決まる出し方」を引く。',{n:3},()=>({n:pick([2,4])}),p=>{const all=3**p.n;let dec=0;(function rec(i,a){if(i===p.n){if(new Set(a).size===2)dec++;return}for(let h=0;h<3;h++)rec(i+1,a.concat(h))})(0,[]);const t=all-dec;return{
+ q:`${nm(p.n)}の${p.n}人がじゃんけんを1回します。あいこになるじゃんけんの出し方は全部で${BX}通りあります。`,a:t,
+ sol:L_(`全部の出し方は ${Array(p.n).fill(3).join('×')} = ${all}通り`,`勝ち負けが決まるのは、出した手が2種類だけのときで ${dec}通り`,`よって、${all} − ${dec} = ${ans(t)}`)}},'1章2 トレーニング④(全部から引く)');
+add('3-17.c','チャレンジ2(1)','2つの目の積が5の倍数 → どちらかの目が5。',{k:'m5'},()=>pick([{k:'m5'},{k:'m3'},{k:'m4'},{k:'le',x:ri(5,9)}]),p=>{
+ const all=dice(2),pr=d=>d[0]*d[1];const f={m5:d=>pr(d)%5===0,m3:d=>pr(d)%3===0,m4:d=>pr(d)%4===0,le:d=>sum(d)<=p.x}[p.k];const ok=all.filter(f);
+ const desc={m5:'出た目の数の積が5の倍数になる',m3:'出た目の数の積が3の倍数になる',m4:'出た目の数の積が4の倍数になる',le:`出た目の数の和が${p.x}以下になる`}[p.k];
+ const sol={m5:L_('5の倍数にならないのは、大も小も5以外のときで 5×5 = 25通り',`全部は 6×6 = 36通りなので、36 − 25 = ${ans(ok.length)}`),m3:L_('3の倍数にならないのは、大も小も3と6以外のときで 4×4 = 16通り',`全部は 6×6 = 36通りなので、36 − 16 = ${ans(ok.length)}`),
+  m4:L_('大の目ごとに、積が4の倍数になる小の目を数えると',[1,2,3,4,5,6].map(a=>`大${a} … ${ok.filter(d=>d[0]===a).length}通り`).join('、'),`よって、${ans(ok.length)}`),le:L_('大の目ごとに小の目を数えると',[1,2,3,4,5,6].map(a=>`大${a} … ${ok.filter(d=>d[0]===a).length}通り`).join('、'),`よって、${ans(ok.length)}`)}[p.k];
+ return{q:`大、小の2つのサイコロを同時に投げます。${desc}目の出方は${BX}通りあります。`,a:ok.length,sol}},'3章14 例題');
+
+
+/* 型の作り方:原題か数値変えか */
+const TY={};T.forEach(t=>TY[t.id]=t);
+const viaTag=t=>`<div class="via">${t.via?`問題集の解き方:${t.via}と同じ考え方`:`問題集の解き方(${t.src})`}</div>`;
+function make(id,variant,avoid){const t=TY[id];let p,r;
+ if(!variant){p=t.o;r=t.mk(p)}else{for(let i=0;i<80;i++){p=t.r();const s=JSON.stringify(p);if(s===JSON.stringify(t.o)||(s===avoid&&i<40))continue;r=t.mk(p);if(Number.isInteger(r.a)&&r.a>0)break}}
+ r=Object.assign({},r,{sol:viaTag(t)+r.sol});return Object.assign({id,variant:!!variant,p,fig:''},r)}
+function makeFrom(id,p){const t=TY[id];const r=t.mk(p);return Object.assign({id,variant:JSON.stringify(p)!==JSON.stringify(t.o),p,fig:''},r,{sol:viaTag(t)+r.sol})}
+return {CH,UNITS,T,TY,make,makeFrom,_:{colorings,LAY,gridPaths,cardNums,noAdj,payWays,payable,triCount,symFill,dice}};
+})();
+
+
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const {CH,UNITS,T,TY}=BK;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=()=>Date.now();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const md=t=>{if(!t)return'—';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+const dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const unitOf=id=>UNITS.find(u=>u.id===TY[id].u);
+const typesOf=uid=>T.filter(t=>t.u===uid);
+const tno=id=>typesOf(TY[id].u).indexOf(TY[id])+1;
+const tname=id=>`${unitOf(id).id.replace('-','章 ')} ${unitOf(id).name} 問${tno(id)}`;
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)}
+
+/* ===== 記録(この端末に自動保存+ログイン時はクラウドにも) ===== */
+const KEY='baai-drill-';
+let lsOK=true;try{localStorage.setItem(KEY+'t','1');if(localStorage.getItem(KEY+'t')!=='1')lsOK=false;localStorage.removeItem(KEY+'t')}catch(e){lsOK=false}
+let idbP=null;function idb(){if(!idbP)idbP=new Promise(res=>{try{const r=indexedDB.open('baai-drill',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return idbP}
+async function idbSet(k,v){const d=await idb();if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+async function idbGet(k){const d=await idb();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+const SAFARI_EPHEMERAL=(()=>{try{const ua=navigator.userAgent;const saf=/Safari\//.test(ua)&&!/(Chrome|Chromium|CriOS|Edg|EdgiOS|OPR|FxiOS|Firefox)\//.test(ua);
+ const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);let framed=true;try{framed=window.top!==window}catch(e){}return (saf||ios)&&framed}catch(e){return false}})();
+const blank=()=>({p:{},h:[],opt:{snd:true,tts:true},at:0,v:1});
+let S=blank();
+try{const raw=localStorage.getItem(KEY+'S');if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){lsOK=false}
+const opt=S.opt;
+let db=null,dbState='wait',dbBusy=false,dbAgain=false;
+function save(){S.at=now();const js=JSON.stringify(S);try{localStorage.setItem(KEY+'S',js)}catch(e){lsOK=false}idbSet('S',js);if(db)pushDb()}
+async function pushDb(){if(dbBusy){dbAgain=true;return}dbBusy=true;try{await db.doc('state/main').set({json:JSON.stringify(S),at:S.at});if(dbState==='err'){dbState='on';foot()}}catch(e){dbState='err';foot()}dbBusy=false;if(dbAgain){dbAgain=false;pushDb()}}
+function merge(a,b){ // 2つの記録を合わせる(解いた回数が多い方を採用、履歴は合体)
+ const out=Object.assign(blank(),a);out.p=Object.assign({},a.p);
+ Object.keys(b.p||{}).forEach(id=>{const x=out.p[id],y=b.p[id];if(!x||(y.n||0)>(x.n||0)||((y.n||0)===(x.n||0)&&(y.last||0)>(x.last||0)))out.p[id]=y});
+ const seen=new Set(),h=[];(a.h||[]).concat(b.h||[]).sort((x,y)=>x.at-y.at).forEach(e=>{const k=e.at+'|'+e.id;if(!seen.has(k)){seen.add(k);h.push(e)}});out.h=h.slice(-4000);
+ out.opt=Object.assign({},b.opt||{},a.opt||{});return out}
+(async()=>{ // IndexedDB にだけ残っていた記録を戻す
+ const v=await idbGet('S');if(v){try{const o=JSON.parse(v);if((o.h||[]).length>(S.h||[]).length){S=merge(S,o);Object.assign(opt,S.opt);S.opt=opt;try{localStorage.setItem(KEY+'S',JSON.stringify(S))}catch(e){}if(view==='home')home()}}catch(e){}}})();
+function R0(id){return S.p[id]||(S.p[id]={st:0,redo:null,n:0,ok:0,no:0,nv:0,okv:0,md:0,last:0,lastOk:null})}
+const stOf=id=>{const r=S.p[id];return r?r.st:0};
+const isRedo=id=>!!(S.p[id]&&S.p[id].redo);
+const dotCls=id=>isRedo(id)?'st-r '+(stOf(id)===1?'st-1':''):'st-'+stOf(id);
+const STL=id=>isRedo(id)?'解き直し':['未学習','数値変えへ','習得'][stOf(id)];
+
+/* ===== 効果音・読み上げ ===== */
+let ac=null;
+function ctx(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,t0,d,type='sine',v=.25){const c=ctx();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(v,c.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+d);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+.05)}
+const sfx={ok(){tone(988,0,.15);tone(1319,.12,.35)},ng(){tone(180,0,.35,'square',.12);tone(140,.12,.35,'square',.1)},tap(){tone(660,0,.05,'triangle',.1)},key(){tone(880,0,.04,'triangle',.07)},
+ win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.22));tone(1319,.5,.6,'sine',.18)},hint(){tone(740,0,.12,'sine',.15);tone(988,.1,.18,'sine',.12)}};
+const play=k=>{if(opt.snd)try{sfx[k]()}catch(e){}};
+function say(t){if(!opt.tts||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();
+ const txt=String(t).replace(/<span class="bx[^>]*>.*?<\/span>/g,'しかく').replace(/<[^>]+>/g,'').replace(/□/g,'しかく').replace(/×/g,'かける').replace(/○/g,'まる').replace(/△/g,'さんかく').replace(/⑦室/g,'あ室').replace(/①室/g,'い室');
+ const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';u.rate=1.05;u.onstart=()=>BGM.duck(true);u.onend=()=>BGM.duck(false);speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}};
+const setBtn=()=>{$('#snd').classList.toggle('on',opt.snd);$('#tts').classList.toggle('on',opt.tts)};setBtn();
+$('#snd').onclick=()=>{opt.snd=!opt.snd;save();setBtn();play('tap')};
+$('#tts').onclick=()=>{opt.tts=!opt.tts;save();setBtn();if(!opt.tts)hush();else say('読み上げオン')};
+
+/* ===== BGM(全画面のあいだだけ流れる。止めるボタンはなし) ===== */
+const BGM=(()=>{
+ const el=new Audio();el.loop=true;el.preload='auto';el.src='audio/bgm.mp3';
+ const VOL=.45;let on=false,mode=null,src=null,gn=null,decoded=null;
+ async function viaWA(){const c=ctx();if(!c)return;
+  const go=b=>{if(!on)return;try{src&&src.stop()}catch(e){}src=c.createBufferSource();src.buffer=b;src.loop=true;gn=c.createGain();gn.gain.value=VOL;src.connect(gn).connect(c.destination);src.start();mode='wa'};
+  if(decoded)return go(decoded);
+  try{const buf=await (await fetch('audio/bgm.mp3')).arrayBuffer();c.decodeAudioData(buf,b=>{decoded=b;go(b)},()=>{})}catch(e){}}
+ function start(){if(on)return;on=true;ctx();
+  try{el.volume=VOL;const p=el.play();mode='el';
+   if(p&&p.then)p.then(()=>setTimeout(()=>{if(on&&mode==='el'&&(el.paused||el.currentTime<.05)){try{el.pause()}catch(e){}viaWA()}},900),()=>{if(on)viaWA()});
+  }catch(e){viaWA()}}
+ function stop(){on=false;try{el.pause()}catch(e){}try{src&&src.stop()}catch(e){}src=null;mode=null}
+ function duck(d){const v=d?VOL*.35:VOL;try{el.volume=v}catch(e){}try{gn&&(gn.gain.value=v)}catch(e){}}
+ el.addEventListener('pause',()=>{if(on&&mode==='el'&&!document.hidden)on=false});
+ return {start,stop,duck,get on(){return on}};
+})();
+
+/* ===== 全画面ゲート(全画面でないと動かない) ===== */
+const root=document.documentElement;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const standalone=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canFs=()=>!!(root.requestFullscreen||root.webkitRequestFullscreen)&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const appOpen=()=>!!fsEl()||(!canFs()&&standalone());
+function updateGate(){
+ const ok=appOpen();$('#gate').hidden=ok;document.body.classList.toggle('locked',!ok);
+ if(ok){BGM.start();return}
+ BGM.stop();hush();
+ const mid=view==='play';
+ $('#gT').textContent=mid?'全画面が解除されました':'全画面で学習しよう';
+ $('#gP').innerHTML=mid?'全画面にもどすと、続きから再開できます。':'このアプリは全画面のときだけ使えます。<br>ほかの画面を閉じて、集中してはじめよう。';
+ $('#gB').textContent=mid?'全画面にもどる':'全画面ではじめる';
+ const w=$('#gW');
+ if(!canFs()){w.hidden=false;w.innerHTML='この画面では全画面表示が使えません。<br>・MacやiPadは、Chrome(またはSafari)でこのページを直接開いてください。<br>・iPhoneは、Safariの共有ボタン→「ホーム画面に追加」で追加し、ホーム画面のアイコンから開いてください。'}
+ else w.hidden=true}
+function failFs(){const w=$('#gW');w.hidden=false;w.innerHTML='全画面にできませんでした。Claudeアプリの中で開いている場合は、Chromeでこのページを直接開いてください。'}
+$('#gB').onclick=()=>{ctx();const req=root.requestFullscreen||root.webkitRequestFullscreen;
+ if(!req||!canFs()){if(standalone()){updateGate();return}failFs();return}
+ BGM.start();
+ try{const p=req.call(root);if(p&&p.catch)p.catch(()=>{BGM.stop();failFs()})}catch(e){BGM.stop();failFs()}};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,updateGate));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)BGM.stop();else if(appOpen())BGM.start()});
+document.addEventListener('pointerdown',()=>{ctx();if(appOpen()&&!BGM.on&&!document.hidden)BGM.start()},true);
+
+/* ===== 出題の順番 ===== */
+// 型ごとの次の1問:解き直し → (未学習なら)原題 → 数値変え
+function nextQ(id){const r=S.p[id];if(r&&r.redo)return Object.assign(BK.makeFrom(id,r.redo),{kind:'redo'});
+ if(!r||r.st===0)return Object.assign(BK.make(id,false),{kind:'orig'});
+ return Object.assign(BK.make(id,true,JSON.stringify(r.lastP||null)),{kind:r.st===2?'check':'var'})}
+const listRedo=()=>T.filter(t=>isRedo(t.id)).map(t=>t.id);
+const listVar=()=>T.filter(t=>stOf(t.id)===1&&!isRedo(t.id)).map(t=>t.id);
+const listNew=()=>T.filter(t=>stOf(t.id)===0&&!isRedo(t.id)).map(t=>t.id);
+const listMast=()=>T.filter(t=>stOf(t.id)===2&&!isRedo(t.id)).map(t=>t.id);
+function recommend(n=5){return listRedo().concat(listVar(),listNew()).slice(0,n)}
+
+/* ===== ホーム ===== */
+let view='home',Q=null;
+function counts(){let m=0,v=0,r=0,z=0;T.forEach(t=>{const s=stOf(t.id);if(isRedo(t.id))r++;if(s===2)m++;else if(s===1)v++;else z++});return{m,v,r,z}}
+function home(){view='home';hush();Q=null;window.scrollTo(0,0);$('#ttl').textContent='場合の数 マスタードリル';
+ const c=counts(),N=T.length,rec=recommend();const mast=listMast();
+ const nxt=rec.length?TY[rec[0]]:null;
+ app.innerHTML=`<div class="hero"><h2>数え方を自分のものに</h2>
+ <div class="mbar"><i class="m" style="width:${c.m/N*100}%"></i><i class="w" style="width:${c.v/N*100}%"></i></div>
+ <p>習得 <b>${c.m}</b> / ${N}問 ・ 数値変え待ち ${c.v}問 ・ 解き直し ${c.r}問</p></div>
+ <div class="acts">
+ ${rec.length?`<button class="go" data-go="rec">つづきから<span class="n">${rec.length}問</span><small>${c.r?'解き直し → ':''}${c.v?'数値変え → ':''}新しい問題 の順に出ます(次:${esc(unitOf(nxt.id).name)})</small></button>`:''}
+ ${c.r?`<button class="go sec" data-go="redo">解き直し<span class="n">${Math.min(c.r,10)}問</span><small>まちがえた問題を、同じ数値でもう一度</small></button>`:''}
+ ${c.v?`<button class="go sec" data-go="var">数値変えに挑戦<span class="n">${Math.min(c.v,5)}問</span><small>原題が解けた問題。数値を変えた問題に正解すると「習得」</small></button>`:''}
+ ${mast.length>=3?`<button class="go sec" data-go="check">習得チェック<span class="n">5問</span><small>習得した問題から、新しい数値でランダムに。まちがえると習得取り消し</small></button>`:''}
+ </div>
+ ${CH.map(ch=>`<div class="chh">${ch.name}</div><div class="units">${UNITS.filter(u=>u.ch===ch.id).map(u=>{const ts=typesOf(u.id),m=ts.filter(t=>stOf(t.id)===2).length;
+  return `<div class="unit ${m===ts.length?'done':''}"><div class="uh"><div><small>${u.id.replace('-','章 ')}</small><br><b>${u.name}</b></div><button class="ub" data-unit="${u.id}">${m===ts.length?'復習':'解く'}</button></div>
+  <div class="bar"><i style="width:${m/ts.length*100}%"></i></div>
+  <div class="dots">${ts.map((t,i)=>`<button data-t="${t.id}" class="${dotCls(t.id)}" aria-label="問${i+1} ${STL(t.id)}">${i+1}</button>`).join('')}</div>
+  <small>習得 ${m}/${ts.length}</small></div>`}).join('')}</div>`).join('')}
+ <div class="legend"><span><i class="st-0"></i>未学習</span><span><i class="st-1"></i>原題クリア(数値変えへ)</span><span><i class="st-r" style="background:transparent"></i>解き直し</span><span><i class="st-2"></i>習得</span></div>
+ <div class="row"><button class="send" id="tblb">成績管理表</button><button class="send p" id="sendb">成績を送る</button></div>
+ <p class="note">習得のしかた:まず問題集と同じ数値の「原題」に正解 → すぐに数値を変えた問題が出ます → <b>ヒントなしで正解すると「習得」</b>。まちがえると解き直しリストへ(習得していた場合は取り消し)。<br>答えは画面の数字ボタンか、キーボードの数字とEnterで入力できます。</p>
+ ${saveWarn()}<div class="foot" id="foot"></div>`;
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{play('tap');const g=b.dataset.go;
+  if(g==='rec')start('rec',recommend());else if(g==='redo')start('redo',listRedo().slice(0,10));else if(g==='var')start('var',listVar().slice(0,5));else if(g==='check')start('check',shuffle(mast).slice(0,5))});
+ app.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{play('tap');const ts=typesOf(b.dataset.unit).map(t=>t.id);const todo=ts.filter(id=>stOf(id)<2||isRedo(id));start('unit',todo.length?todo:ts,unitOf(ts[0]).name)});
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{play('tap');start('one',[b.dataset.t])});
+ $('#tblb').onclick=()=>{play('tap');records()};$('#sendb').onclick=()=>{play('tap');sendReport()};
+ foot()}
+function saveWarn(){if(!lsOK)return '<div class="warnbox"><b>この画面では記録を保存できません。</b>ブラウザの設定でサイトデータをブロックしていると保存されません。Chromeは初期設定のまま使ってください。</div>';
+ if(SAFARI_EPHEMERAL&&!db)return '<div class="warnbox"><b>Safariでは、Safariを終了すると記録が消えてしまいます。</b>Google Chromeでこのページを開いて使ってください。</div>';return ''}
+function foot(){const e=$('#foot');if(!e)return;e.textContent=dbState==='on'?'記録:アカウントに自動保存中':dbState==='err'?'記録:アカウントへの保存に失敗(この端末には保存中)':!lsOK?'記録:この端末に保存できない設定です':'記録:この端末に自動保存中'}
+
+/* ===== 出題セッション ===== */
+// Q={kind,ids:[型], i, items:[{id,q}], res:[], cur}
+function start(kind,ids,label){if(!ids.length){toast('いまは出せる問題がありません');return}
+ Q={kind,label,ids:ids.slice(),i:0,res:[],t0:now()};view='play';ask()}
+function ask(){if(Q.i>=Q.ids.length)return finish();
+ const id=Q.ids[Q.i];const q=Q.extra&&Q.extra[Q.i]?Q.extra[Q.i]:nextQ(id);Q.cur={q,id,inp:'',hint:false,t:now(),done:false};render()}
+function kindTag(q){return q.kind==='orig'?'<span class="k o">原題</span>':q.kind==='redo'?'<span class="k r">解き直し</span>':q.kind==='var'?'<span class="k v">数値変え → 正解で習得</span>':'<span class="k v">習得チェック</span>'}
+function render(){const {q,id}=Q.cur;window.scrollTo(0,0);const u=unitOf(id),t=TY[id];
+ $('#ttl').textContent=u.name;
+ const qhtml=q.q.replace('<span class="bx">□</span>','<span class="bx live" id="lbx">　</span>');
+ app.innerHTML=`<div class="play"><div class="card" id="qc">
+  <div class="prog">${Q.ids.map((_,i)=>`<i class="${i<Q.i?(Q.res[i]&&Q.res[i].ok?'d':'x'):i===Q.i?'c':''}"></i>`).join('')}</div>
+  <div class="tag">${kindTag(q)}<span>${u.id.replace('-','章 ')} ${esc(u.name)} 問${tno(id)}(${esc(t.src)}${q.kind==='orig'?'':' の数値変え'})</span></div>
+  <div class="q">${qhtml}</div>
+  ${q.fig?`<div class="figw">${q.fig}</div>`:''}
+  <div class="hintb" id="hintb">ヒント:${esc(t.hint)}</div>
+ </div>
+ <div class="side" id="side">${padHTML()}</div></div>`;
+ bindPad();say(q.q)}
+function padHTML(){return `<div class="card"><div class="disp"><span class="v ph" id="dv">答えを入力</span><span class="u">${unitWord()}</span></div>
+ <div class="keys">${[7,8,9,4,5,6,1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="bs" data-k="bs" aria-label="1文字消す">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok">答える</button></div>
+ <div class="subs">${noHint()?'<button id="hb" disabled style="opacity:.45;cursor:default">ヒントなし(習得テスト)</button>':'<button id="hb">ヒントを見る</button>'}<button id="gb">わからない</button></div></div>`}
+const noHint=()=>Q&&Q.cur&&(Q.cur.q.kind==='var'||Q.cur.q.kind==='check');
+function unitWord(){const s=Q.cur.q.q.split('<span class="bx">□</span>')[1]||'';const m=s.match(/^(通り|種類|個|試合|番目)/);return m?m[1]:''}
+function bindPad(){app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));
+ $('#hb').onclick=()=>{if(Q.cur.done||noHint())return;Q.cur.hint=true;$('#hintb').style.display='block';play('hint');say(TY[Q.cur.id].hint)};
+ $('#gb').onclick=()=>{if(Q.cur.done)return;judge(true)}}
+function key(k){const c=Q&&Q.cur;if(!c||c.done)return;
+ if(k==='ok'){if(!c.inp){$('#qc').classList.remove('shake');void $('#qc').offsetWidth;$('#qc').classList.add('shake');return}judge(false);return}
+ if(k==='bs')c.inp=c.inp.slice(0,-1);else if(c.inp.length<6)c.inp=(c.inp+k).replace(/^0+(?=\d)/,'');
+ play('key');const v=$('#dv');v.textContent=c.inp||'答えを入力';v.classList.toggle('ph',!c.inp);$('#lbx').textContent=c.inp||'　'}
+document.addEventListener('keydown',e=>{if(view!=='play'||!Q||!Q.cur)return;
+ if(Q.cur.done){if(e.key==='Enter'||e.key===' '){e.preventDefault();const b=$('#nx');b&&b.click()}return}
+ if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace'){e.preventDefault();key('bs')}else if(e.key==='Enter'){e.preventDefault();key('ok')}});
+
+function judge(give){const c=Q.cur;c.done=true;hush();
+ const val=give?null:parseInt(c.inp,10),ok=!give&&val===c.q.a;const r=R0(c.id),q=c.q,sec=Math.round((now()-c.t)/1000);
+ r.n++;r.last=now();r.lastOk=ok;if(q.kind==='orig'){r.no++}else{r.nv++;if(ok)r.okv++}if(ok)r.ok++;r.lastP=q.p;
+ let msg='',state='';
+ if(ok){
+  if(q.kind==='redo'){r.redo=null;if(!q.variant&&r.st<1)r.st=1;msg=r.st===2?'解き直し成功！':'解き直し成功！次は数値を変えた問題で習得をめざそう。';state='mid'}
+  else if(q.kind==='orig'){if(r.st<1)r.st=1;msg='原題クリア！すぐに数値を変えた問題が出ます。';state='mid'}
+  else{ if(c.hint){msg='正解！でもヒントを見たので、習得はまだ。次はヒントなしで。';state='mid'}
+   else if(r.st<2){r.st=2;r.md=now();msg='数値が変わっても解けた！この問題は<b>習得</b>です。';state='ok'}
+   else{msg='習得キープ！';state='ok'}}
+ }else{const lost=r.st===2;if(lost)r.st=1;r.redo=q.p;msg=(lost?'習得が取り消されました。':'')+(give?'解き方を読んで、':'')+'解き直しリストに入りました。あとで同じ数値でもう一度。';state='ng'}
+ S.h.push({id:c.id,at:now(),k:q.kind,ok,g:give?1:0,hn:c.hint?1:0,s:sec,a:q.a,in:give?'':c.inp});if(S.h.length>4000)S.h=S.h.slice(-4000);
+ save();
+ Q.res[Q.i]={id:c.id,ok,state,kind:q.kind};
+ // 原題・解き直し(原題)に正解したら、その場で数値変えを次に出す
+ if(ok&&(q.kind==='orig'||(q.kind==='redo'&&r.st===1))&&!r.redo){Q.ids.splice(Q.i+1,0,c.id);Q.extra=Q.extra||{};
+  for(const k of Object.keys(Q.extra).map(Number).sort((a,b)=>b-a))if(k>Q.i){Q.extra[k+1]=Q.extra[k];delete Q.extra[k]}
+  Q.extra[Q.i+1]=Object.assign(BK.make(c.id,true,JSON.stringify(q.p)),{kind:'var'})}
+ play(ok?(state==='ok'?'win':'ok'):'ng');
+ const side=$('#side');
+ side.innerHTML=`<div class="fb ${ok?'ok':'ng'} ${ok?'pop':''}"><h3>${ok?'正解！':give?'答えを確認しよう':'ざんねん'}</h3>
+  <div>答え:<span style="font-size:24px">${q.a}</span> ${unitWord()}${!ok&&!give?`<span style="opacity:.7;font-size:14px">(きみの答え ${esc(c.inp)})</span>`:''}</div>
+  <div class="msg">${msg}</div></div>
+  <div class="sol"><h4>解き方</h4>${q.sol}</div>
+  <button class="next" id="nx">${Q.i+1<Q.ids.length?'次の問題へ':'結果を見る'}</button>`;
+ const lb=$('#lbx');if(lb){lb.textContent=q.a;lb.classList.remove('live');lb.style.color=ok?'var(--ok)':'var(--ng)'}
+ if(!ok){$('#qc').classList.add('shake')}
+ $('#nx').onclick=()=>{play('tap');Q.i++;ask()};
+ say((ok?'正解。':'ざんねん。')+'答えは'+q.a+'。')}
+function finish(){view='done';hush();const res=Q.res;const okN=res.filter(x=>x.ok).length,mastN=res.filter(x=>x.state==='ok').length;
+ window.scrollTo(0,0);$('#ttl').textContent='結果';
+ app.innerHTML=`<div class="card done"><h3>${okN===res.length?'全問正解！':`${res.length}問中 ${okN}問 正解`}</h3>
+ <p>${mastN?`新しく習得した(または習得キープした)問題:<b>${mastN}</b>問`:'習得は数値変えの問題にヒントなしで正解すると増えます。'}</p>
+ <ul class="rl">${res.map(x=>`<li class="${x.state}">${x.ok?(x.state==='ok'?'◎ 習得':'○ 正解'):'× 解き直しへ'} ${esc(tname(x.id))}<span style="opacity:.7;font-weight:500"> ・${{orig:'原題',var:'数値変え',redo:'解き直し',check:'習得チェック'}[x.kind]}</span></li>`).join('')}</ul>
+ <div class="row"><button class="send" id="hm">ホームへ</button><button class="send p" id="again">つづきを解く</button></div></div>`;
+ if(okN===res.length)play('win');
+ $('#hm').onclick=()=>{play('tap');home()};
+ $('#again').onclick=()=>{play('tap');const rec=recommend();if(rec.length)start('rec',rec);else home()}}
+
+/* ===== 成績管理表 ===== */
+function stats(){const N=T.length,c=counts();const h=S.h;const okA=h.filter(e=>e.ok).length;const vv=h.filter(e=>e.k!=='orig'),vOk=vv.filter(e=>e.ok).length;
+ const days={};h.forEach(e=>{const k=dayKey(e.at);const d=days[k]||(days[k]={n:0,ok:0,s:0,m:0});d.n++;if(e.ok)d.ok++;d.s+=Math.min(e.s||0,600)});
+ T.forEach(t=>{const r=S.p[t.id];if(r&&r.md){const k=dayKey(r.md);(days[k]||(days[k]={n:0,ok:0,s:0,m:0})).m++}});
+ const units=UNITS.map(u=>{const ts=typesOf(u.id);const hs=h.filter(e=>TY[e.id]&&TY[e.id].u===u.id);return{u,n:ts.length,m:ts.filter(t=>stOf(t.id)===2).length,v:ts.filter(t=>stOf(t.id)===1).length,r:ts.filter(t=>isRedo(t.id)).length,tries:hs.length,ok:hs.filter(e=>e.ok).length,last:hs.length?hs[hs.length-1].at:0}});
+ return{N,c,total:h.length,okA,vv:vv.length,vOk,days,units,give:h.filter(e=>e.g).length,hint:h.filter(e=>e.hn).length,time:h.reduce((a,e)=>a+Math.min(e.s||0,600),0)}}
+const fmtMin=s=>s<60?`${s}秒`:s<3600?`${Math.round(s/60)}分`:`${Math.floor(s/3600)}時間${Math.round(s/60)%60}分`;
+function recordsHTML(forFile){const D=stats();const dk=Object.keys(D.days).sort().reverse().slice(0,14);
+ const rows=T.map(t=>{const r=S.p[t.id]||{};return `<tr><td>${t.u.replace('-','章 ')} ${esc(unitOf(t.id).name)}</td><td>問${tno(t.id)}</td><td>${esc(t.src)}</td><td>${STL(t.id)}</td><td class="n">${r.n||0}</td><td class="n">${r.no?((r.n-r.nv)?'':'')+(r.no):'0'}</td><td class="n">${r.nv?`${r.okv}/${r.nv}`:'—'}</td><td>${md(r.md)}</td><td>${r.last?(r.lastOk?'○ ':'× ')+md(r.last):'—'}</td></tr>`}).join('');
+ return `<div class="stat"><div><b>${D.c.m}/${D.N}</b><small>習得</small></div><div><b>${D.c.v}</b><small>数値変え待ち</small></div><div><b>${D.c.r}</b><small>解き直し</small></div>
+ <div><b>${D.total}</b><small>解いた問題数(正答率 ${pct(D.okA,D.total)})</small></div><div><b>${pct(D.vOk,D.vv)}</b><small>数値変え・解き直しの正答率</small></div><div><b>${fmtMin(D.time)}</b><small>取り組んだ時間</small></div>
+ <div><b>${D.hint}</b><small>ヒントを見た回数</small></div><div><b>${D.give}</b><small>「わからない」の回数</small></div></div>
+ <h3 class="sec">日ごとの記録(直近14日)</h3><div class="scroll"><table class="rt"><thead><tr><th>日付</th><th>解いた数</th><th>正解</th><th>正答率</th><th>新しく習得</th><th>時間</th></tr></thead><tbody>
+ ${dk.length?dk.map(k=>{const d=D.days[k];return `<tr><td>${k}</td><td class="n">${d.n}</td><td class="n">${d.ok}</td><td class="n">${pct(d.ok,d.n)}</td><td class="n">${d.m}</td><td class="n">${fmtMin(d.s)}</td></tr>`}).join(''):'<tr><td colspan="6">まだ記録がありません</td></tr>'}</tbody></table></div>
+ <h3 class="sec">単元別</h3><div class="scroll"><table class="rt"><thead><tr><th>単元</th><th>習得</th><th>数値変え待ち</th><th>解き直し</th><th>解いた数</th><th>正答率</th><th>最終</th></tr></thead><tbody>
+ ${D.units.map(x=>`<tr><td>${x.u.id.replace('-','章 ')} ${esc(x.u.name)}</td><td class="n">${x.m}/${x.n}</td><td class="n">${x.v}</td><td class="n">${x.r}</td><td class="n">${x.tries}</td><td class="n">${pct(x.ok,x.tries)}</td><td>${md(x.last)}</td></tr>`).join('')}</tbody></table></div>
+ <h3 class="sec">問題別</h3><div class="scroll"><table class="rt"><thead><tr><th>単元</th><th>問</th><th>出典</th><th>状態</th><th>回数</th><th>原題</th><th>数値変え正解</th><th>習得日</th><th>最新</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function records(){view='rec';hush();window.scrollTo(0,0);$('#ttl').textContent='成績管理表';
+ app.innerHTML=`${recordsHTML()}
+ <div class="row"><button class="send" id="hm">ホームへ</button><button class="send p" id="sendb">成績を送る</button></div>
+ <h3 class="sec">記録のバックアップ</h3>
+ <p class="note">記録はこの端末のブラウザの中に保存されています。ブラウザのデータを消すと消えるので、ときどき「記録コード」を写して保存してください。</p>
+ <div class="row"><button class="send" id="bk">記録コードをコピー</button><button class="send" id="rs">記録コードから戻す</button></div>
+ <textarea class="code" id="code" placeholder="ここに記録コードが出ます/戻すときはここに貼りつけてください"></textarea><p class="note" id="bkm"></p>
+ <div class="foot" id="foot"></div>`;
+ $('#hm').onclick=()=>{play('tap');home()};$('#sendb').onclick=()=>{play('tap');sendReport()};
+ $('#bk').onclick=()=>{const t=JSON.stringify(S);$('#code').value=t;$('#code').select();try{navigator.clipboard.writeText(t).then(()=>$('#bkm').textContent='コピーしました。メモなどに貼って保存してください。',()=>$('#bkm').textContent='上の枠の文字を全部選んでコピーしてください。')}catch(e){$('#bkm').textContent='上の枠の文字を全部選んでコピーしてください。'}};
+ $('#rs').onclick=()=>{try{const o=JSON.parse($('#code').value);if(!o||!o.p)throw 0;S=merge(S,o);Object.assign(opt,S.opt);S.opt=opt;save();$('#bkm').textContent='記録を戻しました(今の記録と合わせました)。';records()}catch(e){$('#bkm').textContent='読みこめませんでした。文字が欠けていないか確認してください。'}};
+ foot()}
+
+/* ===== 成績を送る(ファイルにしてAirDrop/メッセージ。できないときは共有か要約コピー) ===== */
+let dl=null;(async()=>{try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}})();
+function summary(){const D=stats(),d=new Date();const weak=D.units.filter(x=>x.r).map(x=>x.u.name);
+ return [`【場合の数 成績】${d.getMonth()+1}/${d.getDate()}`,`習得 ${D.c.m}/${D.N} ・ 数値変え待ち ${D.c.v} ・ 解き直し ${D.c.r}`,`解いた数 ${D.total}(正答率 ${pct(D.okA,D.total)})・ 数値変え正答率 ${pct(D.vOk,D.vv)} ・ 時間 ${fmtMin(D.time)}`,
+  `ヒント ${D.hint}回 ・ わからない ${D.give}回`,weak.length?`解き直しがある単元:${weak.join('、')}`:''].filter(Boolean).join('\n')}
+async function sendReport(){const d=new Date(),p=n=>String(n).padStart(2,'0'),stamp=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+ const doc=`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>場合の数 成績表 ${stamp}</title><style>${css}body{user-select:text}</style></head><body><main><div class="hero"><h2>場合の数 成績表</h2><p>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())} 時点</p></div><pre style="white-space:pre-wrap;font:inherit">${esc(summary())}</pre>${recordsHTML(true)}</main></body></html>`;
+ const name=`場合の数成績_${stamp}.html`;
+ if(dl){try{await dl.save({filename:name,data:doc});toast('保存した成績表を、AirDropやメッセージで送ってください');return}catch(e){if(e&&e.code==='declined'){toast('送信をやめました');return}}}
+ try{const f=new File([doc],name,{type:'text/html'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'場合の数 成績表',text:summary()});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:'場合の数 成績',text:summary()});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(summary());toast('成績の要約をコピーしました。メッセージに貼って送ってください')}catch(e){toast('送れませんでした')}}
+
+$('#homeb').onclick=()=>{play('tap');if(view==='play'&&Q&&Q.res.length){finish()}else home()};
+
+/* ===== クラウド保存(ログインしているときだけ) ===== */
+(async()=>{try{const c=window.claude&&await window.claude.use('db');
+ if(c){db=c;dbState='on';try{const d=await db.doc('state/main').get();const v=d&&(typeof d.data==='function'?d.data():d.data);if(v&&v.json){const o=JSON.parse(v.json);S=merge(S,o);Object.assign(opt,S.opt);S.opt=opt;try{localStorage.setItem(KEY+'S',JSON.stringify(S))}catch(e){}}}catch(e){}pushDb()}else dbState='off'}catch(e){dbState='off'}
+ if(view==='home')home();else foot()})();
+
+home();updateGate();
+window.__T={BK,get S(){return S},get Q(){return Q},start,key,judge,home,records};
+})();
+</script>
+</body>
+</html>

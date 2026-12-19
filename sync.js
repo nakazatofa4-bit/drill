@@ -12,6 +12,9 @@
   var now = function () { return Date.now(); };
   var parse = function (s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
   var atOf = function (raw) { var o = parse(raw); return o && typeof o[ATK] === 'number' ? o[ATK] : 0; };
+  var MK = '__gs_at_' + D;
+  /* 記録に時刻が入っていないドリルは、この端末で最後に保存した時刻を使う */
+  var atLocal = function (raw) { var a = atOf(raw); if (a) return a; var m = Number(lsGet(MK)) || 0; return raw ? m : 0; };
 
   /* ---- 端末の保存場所（使えないときは、ページを開いている間だけのメモリで代用） ---- */
   var ls = null;
@@ -104,6 +107,48 @@
       }
     }
   };
+  var getp = function (o, path) { if (!o) return null; var x = o; String(path).split('.').forEach(function (k) { x = (x && typeof x === 'object') ? x[k] : null; }); return x; };
+  var lblOf = function (id, e) {
+    try { if (C.ra && C.ra.lbl && typeof window[C.ra.lbl] === 'function') { var l = window[C.ra.lbl](id, e); if (l) return String(l); } } catch (er) {}
+    return String(id);
+  };
+  /* 問題ごとの回数が増えたら1行（社会・公中検・政治など） */
+  ADAPTERS.cnt = {
+    rows: function (a, b) {
+      var R = C.ra || {}, out = [];
+      if (R.m) {
+        var am = getp(a, R.m) || {}, bm = getp(b, R.m) || {};
+        var keys = Object.keys(bm).filter(function (k) { var x = am[k] || {}, y = bm[k] || {}; return (y[R.n] || 0) > (x[R.n] || 0); });
+        if (!keys.length || keys.length > 3) return [];
+        keys.forEach(function (k) {
+          var x = am[k] || {}, y = bm[k] || {};
+          var ok = R.c ? (y[R.c] || 0) > (x[R.c] || 0) : !((y[R.w] || 0) > (x[R.w] || 0));
+          out.push({ t: (R.t && y[R.t]) || now(), q: lblOf(k, y), r: ok ? '○' : '×', memo: '' });
+        });
+        return out;
+      }
+      var ac = getp(a, R.cm) || {}, bc = getp(b, R.cm) || {}, aw = getp(a, R.wm) || {}, bw = getp(b, R.wm) || {};
+      var ks = {}; Object.keys(bc).forEach(function (k) { if ((bc[k] || 0) > (ac[k] || 0)) ks[k] = '○'; });
+      Object.keys(bw).forEach(function (k) { if ((bw[k] || 0) > (aw[k] || 0) && !ks[k]) ks[k] = '×'; });
+      var kk = Object.keys(ks); if (!kk.length || kk.length > 3) return [];
+      kk.forEach(function (k) { out.push({ t: now(), q: lblOf(k), r: ks[k], memo: '' }); });
+      return out;
+    }
+  };
+  /* 解いた履歴の配列が増えたら1行（算数・場合の数・国語読解） */
+  ADAPTERS.hist = {
+    rows: function (a, b) {
+      var R = C.ra || {}, aa = getp(a, R.a), bb = getp(b, R.a);
+      if (!Array.isArray(bb)) return [];
+      var na = Array.isArray(aa) ? aa.length : 0, n = bb.length - na;
+      if (n < 1 || n > 5) return [];
+      return bb.slice(-n).map(function (e) {
+        var r = R.sc ? (e[R.sc] + '/' + e[R.tot]) : (e[R.ok] ? '○' : '×');
+        var memo = R.memo ? String(e[R.memo] || '') : '';
+        return { t: Number(e[R.t]) || now(), q: lblOf(e[R.id], e), r: r, memo: memo, s: R.s && e[R.s] > 0 ? Math.round(e[R.s]) : undefined };
+      });
+    }
+  };
   var AD = ADAPTERS[C.ad] || null;
 
   /* ---- 送る待ち行列（端末に取っておく） ---- */
@@ -115,7 +160,7 @@
   var pendingState = null, srvAt = null, busy = false, timer = null, fails = 0, inflight = { rows: 0, ev: 0 };
 
   function body(rows, ev, st) {
-    return JSON.stringify({ u: u, d: D, n: C.n || D, dev: dev, at: st ? atOf(st) : 0, state: st, rows: rows, ev: ev });
+    return JSON.stringify({ u: u, d: D, n: C.n || D, dev: dev, at: st ? atLocal(st) : 0, state: st, rows: rows, ev: ev });
   }
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(send, ms); }
   function send() {
@@ -154,6 +199,7 @@
 
   function onSave(raw) {
     if (!ready || raw === lastRaw) return;
+    if (!atOf(raw)) lsPut(MK, String(now()));
     var a = parse(lastRaw), b = parse(raw);
     lastRaw = raw;
     if (!b) return;
@@ -161,11 +207,11 @@
     var rows = [];
     if (AD && AD.rows) { try { rows = AD.rows(a, b) || []; } catch (e) { rows = []; } }
     if (rows.length) {
-      answeredSinceOpen = true;
+      answeredSinceOpen = true; lsPut('__gs_ans_' + D, '1');
       var sec = qStart ? Math.round((now() - qStart) / 1000) : null;
       if (sec !== null && (sec < 0 || sec > 600)) sec = null;
       qStart = null;
-      rows.forEach(function (r) { r.s = sec; });
+      rows.forEach(function (r) { if (r.s === undefined) r.s = sec; });
       setTimeout(function () {
         if (rows.length === 1 && AD.label) { try { var l = AD.label(); if (l) rows[0].q = l; } catch (e) {} }
         rows.forEach(function (r) { q.rows.push(r); });
@@ -191,37 +237,82 @@
         var why = e[3] || '', ok = !!e[1];
         q.rows.push({ t: Number(e[5]) || now(), q: AD.label(String(e[0])), r: ok ? '○' : (why === 'timeout' ? '時間切れ' : '×'),
           s: e[2] > 0 && e[2] < 600000 ? Math.round(e[2] / 1000) : null, memo: AD.memo(why, e[4]) });
-        answeredSinceOpen = true;
+        answeredSinceOpen = true; lsPut('__gs_ans_' + D, '1');
       }
     });
     saveQ(); schedule(1200);
   }
 
+  /* ---- 前のドリル（claude.ai）から持ってきた記録：URL の #gsimp= ---- */
+  var impP = (function () {
+    var h = location.hash || '', m = h.match(/[#&]gsimp=([A-Za-z0-9_\-]+)(?:&|$)/), f = h.match(/[#&]gsf=([zj])/);
+    if (!m) return Promise.resolve(null);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var b64 = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b64.length % 4) b64 += '=';
+    var bin; try { bin = atob(b64); } catch (e) { return Promise.resolve(null); }
+    var bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var asText = function (u8) { try { return new TextDecoder().decode(u8); } catch (e) { return null; } };
+    if (f && f[1] === 'j') return Promise.resolve(parse(asText(bytes)));
+    if (typeof DecompressionStream === 'undefined') return Promise.resolve(null);
+    try {
+      var ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Response(ds).text().then(parse).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  })();
+  /* 語彙力ドリル①：同じ語は新しいほう、履歴は両方を合わせる */
+  function mergeGoi(srv, imp) {
+    var a = parse(srv), b = parse(imp); if (!a) return imp; if (!b) return srv;
+    var w = Object.assign({}, a.w || {}); Object.keys(b.w || {}).forEach(function (k) { if (!w[k] || ((b.w[k].t || 0) > (w[k].t || 0))) w[k] = b.w[k]; });
+    var seen = {}, h = [];
+    (a.h || []).concat(b.h || []).forEach(function (x) { var k = (x && x.t) + '|' + (x && x.l); if (!seen[k]) { seen[k] = 1; h.push(x); } });
+    h.sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+    var o = Object.assign({}, b, a); o.w = w; o.h = h; o.at = Math.max(a.at || 0, b.at || 0);
+    return JSON.stringify(o);
+  }
+
   /* ---- 開いたとき：サーバーの記録と比べる ---- */
   function pull() {
-    fetch(EP + '?a=state&u=' + encodeURIComponent(u) + '&d=' + encodeURIComponent(D), { redirect: 'follow' })
-      .then(function (r) { return r.json(); })
-      .then(function (res) {
+    Promise.all([
+      fetch(EP + '?a=state&u=' + encodeURIComponent(u) + '&d=' + encodeURIComponent(D), { redirect: 'follow' }).then(function (r) { return r.json(); }),
+      impP
+    ])
+      .then(function (arr) {
+        var res = arr[0], imp = arr[1];
         var st = res && res.ok && res.st && typeof res.st.json === 'string' ? res.st : null;
-        srvAt = st ? atOf(st.json) : 0;
-        var cur = lsGet(SK), curAt = atOf(cur);
+        srvAt = st ? (Number(st.at) || atOf(st.json)) : 0;
+        var iv = imp && imp.k && typeof imp.k[SK] === 'string' ? imp.k[SK] : null;
+        if (iv) {
+          /* 前のドリルの記録：新しいページでまだ解いていなければ、そのまま使う */
+          var take = null;
+          if (C.merge === 'goi') take = st ? mergeGoi(st.json, iv) : iv;
+          else if (!st || srvAt <= (C.seedAt || 0) || !lsGet('__gs_ans_' + D)) take = iv;
+          if (take) {
+            Object.keys(imp.k).forEach(function (k) { if (k !== SK && (k === LK || (C.ik || []).indexOf(k) >= 0)) lsPut(k, imp.k[k]); });
+            lsPut(SK, take); lsPut(MK, String(now()));
+            lastRaw = take; pendingState = take; srvAt = Math.max(srvAt, 0);
+            ev('import'); send();
+            setTimeout(function () { location.reload(); }, 1800);
+            return;
+          }
+        }
+        var cur = lsGet(SK), curAt = atLocal(cur);
         if (st && srvAt > curAt && !answeredSinceOpen) {
           /* 別の端末で進んでいた：その記録をこの端末に入れて、1回だけ読みなおす */
           var rk = '__gs_reload_' + D;
           var done = null; try { done = sessionStorage.getItem(rk); } catch (e) {}
           if (done !== String(srvAt)) {
-            lsPut(SK, st.json);
+            lsPut(SK, st.json); lsPut(MK, String(srvAt));
             try { sessionStorage.setItem(rk, String(srvAt)); } catch (e) {}
             beacon();
             location.reload();
             return;
           }
         }
-        if (!st && !cur && C.seed) {
+        if (!st && C.seed && !lsGet('__gs_ans_' + D) && !lsGet('__gs_seeded_' + D)) {
           /* 新しい場所で初めて開いた：これまでの記録（引き継ぎ用）を入れて1回だけ読みなおす */
           fetch(C.seed).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
-            if (!t || lsGet(SK)) { schedule(500); return; }
-            lsPut(SK, t); pendingState = t; send();
+            if (!t || lsGet('__gs_ans_' + D)) { schedule(500); return; }
+            lsPut('__gs_seeded_' + D, '1'); lsPut(SK, t); lsPut(MK, String(C.seedAt || 1)); lastRaw = t; pendingState = t; send();
             setTimeout(function () { location.reload(); }, 1500);
           }).catch(function () { schedule(500); });
           return;
