@@ -150,6 +150,24 @@
     document.addEventListener('click', function (e) { if (ov && ov.contains(e.target)) ov.__ok = true; }, true);
   }
 
+  /* ---- 駿太：全画面でないとき（はじめの画面など）に「ドリル一覧」へのボタンを出す ---- */
+  if (u === 'shunta') {
+    var mb = null;
+    var menuBtn = function () {
+      if (!document.body) return;
+      if (!mb) {
+        mb = document.createElement('a');
+        mb.href = (C.menu || './') + '?u=' + u; mb.textContent = '◀ ドリル一覧';
+        mb.setAttribute('style', 'position:fixed;left:14px;bottom:14px;z-index:2147483646;padding:10px 16px;border-radius:999px;background:#24305f;color:#fff;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)');
+        document.body.appendChild(mb);
+      }
+      mb.style.display = (fsOn() || (ov && ov.style.display === 'flex')) ? 'none' : 'block';
+    };
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (e) { document.addEventListener(e, function () { ST(menuBtn, 50); }); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', menuBtn); else menuBtn();
+    SI(menuBtn, 1500);
+  }
+
   /* ---- 端末ID ---- */
   var dev = lsGet('__gs_dev');
   if (!dev || !/^[a-z0-9]{6,24}$/.test(dev)) { dev = Math.random().toString(36).slice(2, 10) + now().toString(36).slice(-4); lsPut('__gs_dev', dev); }
