@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>写真をドライブへ</title></head>
+<body style="font:17px/1.6 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;max-width:560px;margin:32px auto;padding:0 20px">
+<h1 style="font-size:22px">ドリルの写真をドライブへ入れる</h1>
+<input type="file" id="f" accept=".zip">
+<ol id="log"></ol>
+<script src="config.js"></script>
+<script>
+document.getElementById('f').addEventListener('change',function(){
+  var file=this.files[0],li=document.createElement('li');if(!file)return;
+  li.textContent=file.name+'：送っています…';document.getElementById('log').appendChild(li);
+  var r=new FileReader();
+  r.onload=function(){var b64=String(r.result).split(',')[1];
+    fetch(window.__GS_EP,{method:'POST',body:JSON.stringify({a:'up',data:b64}),redirect:'follow'})
+      .then(function(x){return x.json()}).then(function(j){li.textContent=file.name+'：'+(j&&j.ok?'入りました '+j.n+'件'+(j.bad?'（入らなかった '+j.bad+'件）':''):'入りませんでした（'+((j&&j.why)||'?')+'）')})
+      .catch(function(e){li.textContent=file.name+'：送れませんでした'});};
+  r.readAsDataURL(file);this.value='';
+});
+</script></body></html>
