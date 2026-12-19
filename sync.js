@@ -1,0 +1,211 @@
+/* ドリル共通：記録をスプレッドシートへ自動で送る（ドリル本体の動きは変えない）
+   ページの <head> の最初で読み込む。設定は window.__GS_CFG = {d:ドリルID, n:ドリル名, sk:記録のキー, ad:読み取り方}
+   - 子どもは URL の ?u=shunta / ?u=mai で決まる（一度開けば端末が覚える）
+   - ドリルが記録を保存するたびに、1問1行の記録と記録まるごとを送る（ボタン不要）
+   - 送れなかった分は端末に取っておき、あとで送る
+   - 別の端末で進んだ記録がサーバーにあれば、開いたときにこの端末へ入れて1回だけ読みなおす */
+(function () {
+  'use strict';
+  var C = window.__GS_CFG, EP = window.__GS_EP;
+  if (!C || !C.sk || !EP) return;
+  var SK = C.sk, D = C.d, ready = false;
+  var now = function () { return Date.now(); };
+  var parse = function (s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
+  var atOf = function (raw) { var o = parse(raw); return o && typeof o.at === 'number' ? o.at : 0; };
+
+  /* ---- 端末の保存場所（使えないときは、ページを開いている間だけのメモリで代用） ---- */
+  var ls = null;
+  try { ls = window.localStorage; ls.setItem('__gs_t', '1'); ls.removeItem('__gs_t'); } catch (e) { ls = null; }
+  var origSet;
+  if (ls) {
+    if (!Storage.prototype.__gsOrigSet) Storage.prototype.__gsOrigSet = Storage.prototype.setItem;
+    origSet = function (k, v) { return Storage.prototype.__gsOrigSet.call(window.localStorage, k, v); };
+    Storage.prototype.setItem = function (k, v) {
+      var err = null;
+      try { Storage.prototype.__gsOrigSet.call(this, k, v); } catch (e) { err = e; }
+      try { if (this === window.localStorage && k === SK) onSave(String(v)); } catch (e) {}
+      if (err) throw err;
+    };
+  } else {
+    var mem = {};
+    var poly = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); if (k === SK) { try { onSave(String(v)); } catch (e) {} } },
+      removeItem: function (k) { delete mem[k]; },
+      clear: function () { mem = {}; },
+      key: function (i) { return Object.keys(mem)[i] || null; }
+    };
+    Object.defineProperty(poly, 'length', { get: function () { return Object.keys(mem).length; } });
+    try { Object.defineProperty(window, 'localStorage', { value: poly, configurable: true }); } catch (e) {}
+    ls = poly;
+    origSet = function (k, v) { mem[k] = String(v); };
+  }
+  var lsGet = function (k) { try { return ls.getItem(k); } catch (e) { return null; } };
+  var lsPut = function (k, v) { try { origSet(k, v); } catch (e) {} };
+
+  /* ---- 子ども（URL の ?u= を端末が覚える） ---- */
+  var KIDS = { shunta: 1, mai: 1 };
+  var u = null;
+  try { u = new URLSearchParams(location.search).get('u'); } catch (e) {}
+  if (u && KIDS[u]) lsPut('__gs_kid', u); else u = lsGet('__gs_kid');
+  if (!u || !KIDS[u]) return; /* 子どもが分からないときは送らない（ドリルはそのまま使える） */
+
+  /* ---- 端末ID ---- */
+  var dev = lsGet('__gs_dev');
+  if (!dev || !/^[a-z0-9]{6,24}$/.test(dev)) { dev = Math.random().toString(36).slice(2, 10) + now().toString(36).slice(-4); lsPut('__gs_dev', dev); }
+
+  /* ---- ドリルごとの読み取り方 ---- */
+  var qStart = null;
+  var ADAPTERS = {
+    /* 語彙力ドリル①：S.w[問題キー] = {c:正解数, w:不正解数, to:時間切れ数, m:習得, t:最後に答えた時刻} */
+    goi: {
+      qsel: 'button.op',
+      rows: function (a, b) {
+        if (!b || !b.w || typeof b.w !== 'object') return [];
+        var aw = (a && a.w) || {}, out = [];
+        var keys = Object.keys(b.w).filter(function (k) { var x = aw[k] || {}, y = b.w[k] || {}; return (y.t || 0) !== (x.t || 0); });
+        if (keys.length === 0 || keys.length > 2) return []; /* 3語以上いっぺんに変わったのは記録の読み込みなので、解答には数えない */
+        keys.forEach(function (k) {
+          var x = aw[k] || {}, y = b.w[k] || {};
+          var dc = (y.c || 0) - (x.c || 0), dw = (y.w || 0) - (x.w || 0), dto = (y.to || 0) - (x.to || 0);
+          var r = dto > 0 ? '時間切れ' : dw > 0 ? '×' : dc > 0 ? '○' : null;
+          if (!r) return;
+          out.push({ t: y.t || now(), q: k, r: r, memo: (y.m && !x.m) ? '習得' : (x.m && !y.m ? '習得取り消し' : '') });
+        });
+        return out;
+      },
+      label: function () {
+        var el = document.querySelector('#fbw .fb .w');
+        if (!el) return '';
+        var t = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.textContent : el.textContent;
+        return (t || '').trim();
+      }
+    }
+  };
+  var AD = ADAPTERS[C.ad] || null;
+
+  /* ---- 送る待ち行列（端末に取っておく） ---- */
+  var QK = '__gs_q_' + D;
+  var q = parse(lsGet(QK));
+  if (!q || !Array.isArray(q.rows) || !Array.isArray(q.ev)) q = { rows: [], ev: [] };
+  var saveQ = function () { lsPut(QK, JSON.stringify({ rows: q.rows.slice(-2000), ev: q.ev.slice(-500) })); };
+  var localRaw = lsGet(SK), lastRaw = localRaw, answeredSinceOpen = false;
+  var pendingState = null, srvAt = null, busy = false, timer = null, fails = 0, inflight = { rows: 0, ev: 0 };
+
+  function body(rows, ev, st) {
+    return JSON.stringify({ u: u, d: D, n: C.n || D, dev: dev, at: st ? atOf(st) : 0, state: st, rows: rows, ev: ev });
+  }
+  function schedule(ms) { clearTimeout(timer); timer = setTimeout(send, ms); }
+  function send() {
+    if (busy || srvAt === null) { if (!busy) schedule(3000); return; }
+    if (!q.rows.length && !q.ev.length && !pendingState) return;
+    var rows = q.rows.slice(0, 200), ev = q.ev.slice(0, 100), st = pendingState;
+    busy = true; inflight = { rows: rows.length, ev: ev.length };
+    fetch(EP, { method: 'POST', body: body(rows, ev, st), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error('not ok');
+        busy = false; fails = 0; inflight = { rows: 0, ev: 0 };
+        q.rows.splice(0, rows.length); q.ev.splice(0, ev.length);
+        if (pendingState === st) pendingState = null;
+        saveQ();
+        if (q.rows.length || q.ev.length || pendingState) schedule(300);
+      })
+      .catch(function () { busy = false; inflight = { rows: 0, ev: 0 }; fails++; schedule(Math.min(60000, 3000 * fails)); });
+  }
+  /* 閉じるときは、返事を待たずに送る（送り中の分は除く） */
+  function beacon() {
+    if (srvAt === null) return;
+    var rows = q.rows.slice(inflight.rows, inflight.rows + 200), ev = q.ev.slice(inflight.ev, inflight.ev + 100);
+    var st = busy ? null : pendingState;
+    if (!rows.length && !ev.length && !st) return;
+    var b = body(rows, ev, st);
+    var ok = false;
+    try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(EP, new Blob([b], { type: 'text/plain' }))); } catch (e) {}
+    if (!ok) { try { fetch(EP, { method: 'POST', body: b, keepalive: true }); ok = true; } catch (e) {} }
+    if (ok) {
+      q.rows.splice(inflight.rows, rows.length); q.ev.splice(inflight.ev, ev.length);
+      if (st && pendingState === st) pendingState = null;
+      saveQ();
+    }
+  }
+
+  function onSave(raw) {
+    if (!ready || raw === lastRaw) return;
+    var a = parse(lastRaw), b = parse(raw);
+    lastRaw = raw;
+    if (!b) return;
+    pendingState = raw;
+    var rows = [];
+    if (AD && AD.rows) { try { rows = AD.rows(a, b) || []; } catch (e) { rows = []; } }
+    if (rows.length) {
+      answeredSinceOpen = true;
+      var sec = qStart ? Math.round((now() - qStart) / 1000) : null;
+      if (sec !== null && (sec < 0 || sec > 600)) sec = null;
+      qStart = null;
+      rows.forEach(function (r) { r.s = sec; });
+      setTimeout(function () {
+        if (rows.length === 1 && AD.label) { try { var l = AD.label(); if (l) rows[0].q = l; } catch (e) {} }
+        rows.forEach(function (r) { q.rows.push(r); });
+        saveQ(); schedule(1200);
+      }, 0);
+    } else {
+      schedule(1500);
+    }
+  }
+
+  /* ---- 開いたとき：サーバーの記録と比べる ---- */
+  function pull() {
+    fetch(EP + '?a=state&u=' + encodeURIComponent(u) + '&d=' + encodeURIComponent(D), { redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var st = res && res.ok && res.st && typeof res.st.json === 'string' ? res.st : null;
+        srvAt = st ? atOf(st.json) : 0;
+        var cur = lsGet(SK), curAt = atOf(cur);
+        if (st && srvAt > curAt && !answeredSinceOpen) {
+          /* 別の端末で進んでいた：その記録をこの端末に入れて、1回だけ読みなおす */
+          var rk = '__gs_reload_' + D;
+          var done = null; try { done = sessionStorage.getItem(rk); } catch (e) {}
+          if (done !== String(srvAt)) {
+            lsPut(SK, st.json);
+            try { sessionStorage.setItem(rk, String(srvAt)); } catch (e) {}
+            beacon();
+            location.reload();
+            return;
+          }
+        }
+        if (cur && curAt > srvAt) pendingState = cur;
+        schedule(500);
+      })
+      .catch(function () { srvAt = 0; if (lsGet(SK)) pendingState = lsGet(SK); schedule(5000); });
+  }
+
+  ready = true;
+
+  /* ---- 開いた・閉じた ---- */
+  function ev(k) { q.ev.push({ t: now(), k: k }); saveQ(); }
+  ev('open');
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { ev('hide'); beacon(); } else { ev('show'); schedule(1500); }
+  });
+
+  /* ---- 1問ごとの時間（問題が出た時刻） ---- */
+  function watch() {
+    if (!AD || !AD.qsel || !window.MutationObserver) return;
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var n = ms[i].addedNodes;
+        for (var j = 0; j < n.length; j++) {
+          var x = n[j];
+          if (x.nodeType === 1 && ((x.matches && x.matches(AD.qsel)) || (x.querySelector && x.querySelector(AD.qsel)))) {
+            var bt = document.querySelector(AD.qsel);
+            if (bt && !bt.disabled) { qStart = now(); return; }
+          }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  pull();
+  setInterval(function () { if (q.rows.length || q.ev.length || pendingState) send(); }, 20000);
+})();
