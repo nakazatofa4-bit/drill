@@ -137,7 +137,7 @@ function bgm(){const id=S.set.bgmTrack||'';bgmOn=!!id;if(!id){stopBgm();bgmCur='
  if(bgmCur===id&&bgmSrc)return;bgmCur=id;stopBgm();
  if(BGMBUF[id]){startBgm(id);return}
  if(bgmLoading===id)return;bgmLoading=id;
- fetch((window.KB_BGM&&window.KB_BGM[id])||('bgm/'+id+'.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej)))
+ (window.__bgmFetch||fetch)((window.KB_BGM&&window.KB_BGM[id])||('bgm/'+id+'.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej)))
   .then(buf=>{if(bgmLoading===id)bgmLoading='';for(const k in BGMBUF)delete BGMBUF[k];BGMBUF[id]=buf;startBgm(id)}).catch(()=>{if(bgmLoading===id)bgmLoading=''})}
 function kick(){if(!AC||document.hidden)return;try{if(AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})}catch(e){}
  if(bgmOn&&!bgmSrc&&!bgmLoading&&!document.querySelector('.ov'))bgm()}
