@@ -12,7 +12,7 @@ p{color:light-dark(#555,#aab)}
 </style></head><body><main><h1 id="h">ドリル</h1><div id="list"></div><p>解いた記録は自動で保存されます。</p></main>
 <script>
 {
-const KIDS={shunta:'駿太',mai:'まい'},ITEMS=[{"d": "goi", "n": "語彙力ドリル①", "k": ["shunta"]}, {"d": "sansu", "n": "算数 解き方ドライブ", "k": ["shunta"]}, {"d": "kochu", "n": "公中検 実力養成ドリル", "k": ["shunta"]}, {"d": "baai", "n": "場合の数 マスタードリル", "k": ["shunta"]}, {"d": "shakai", "n": "社会ドリル", "k": ["shunta"]}, {"d": "seiji", "n": "社会 政治・国際 4択", "k": ["shunta"]}, {"d": "dokkai", "n": "国語 読解トレーニング", "k": ["shunta"]}, {"d": "kobun/", "n": "古文単語330 FACTBOOK", "k": ["mai"]}, {"d": "ronpyo/", "n": "論表FACTBOOK", "k": ["mai"]}];
+const KIDS={shunta:'駿太',mai:'まい'},ITEMS=[{"d": "goi", "n": "語彙力ドリル①", "k": ["shunta"]}, {"d": "sansu", "n": "算数 解き方ドライブ", "k": ["shunta"]}, {"d": "kochu", "n": "公中検 実力養成ドリル", "k": ["shunta"]}, {"d": "baai", "n": "場合の数 マスタードリル", "k": ["shunta"]}, {"d": "shakai", "n": "社会ドリル", "k": ["shunta"]}, {"d": "seiji", "n": "社会 政治・国際 4択", "k": ["shunta"]}, {"d": "dokkai", "n": "国語 読解トレーニング", "k": ["shunta"]}, {"d": "kobun/", "n": "古文単語330 FACTBOOK", "k": ["mai"]}, {"d": "ronpyo/", "n": "論表FACTBOOK", "k": ["mai"]}, {"d": "rika/", "n": "理科 集中トレーニング", "k": ["shunta"]}];
 let u=new URLSearchParams(location.search).get('u');
 try{if(u&&KIDS[u])localStorage.setItem('__gs_kid',u);else u=localStorage.getItem('__gs_kid')}catch(e){}
 const list=document.getElementById('list');
