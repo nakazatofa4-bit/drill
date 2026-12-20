@@ -3,7 +3,7 @@
   var CN = 'fb-bgm-v1';
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   window.__bgmFetch = function (url) {
-    var m = /(?:^|\/)bgm\/(bgm\d+)\.mp3$/.exec(String(url || ''));
+    var m = /(?:^|\/)bgm\/(bgm\d+|rika)\.mp3$/.exec(String(url || ''));
     var EP = window.__GS_EP;
     if (!m || !EP) return fetch(url);
     var key = new URL('../media/bgm/' + m[1] + '.mp3', location.href).href;
