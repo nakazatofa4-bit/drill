@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><meta name="robots" content="noindex,nofollow"><script src="../config.js?v=f4ff188f"></script><script src="../fbbgm.js?v=f6b284c7"></script><script src="g.js?v=c04721ea"></script><script>window.__GS_CFG={"d": "rika", "n": "理科 集中トレーニング", "sk": "__rika_all", "ad": "rika", "menu": "../", "seed": "seed.json", "seedAt": 1797499983535};</script><script src="../sync.js?v=c381bbe5"></script>
+<head><meta name="robots" content="noindex,nofollow"><script src="../config.js?v=f4ff188f"></script><script src="../fbbgm.js?v=4c96cb6f"></script><script src="g.js?v=c04721ea"></script><script>window.__GS_CFG={"d": "rika", "n": "理科 集中トレーニング", "sk": "__rika_all", "ad": "rika", "menu": "../", "seed": "seed.json", "seedAt": 1797499983535};</script><script src="../sync.js?v=c381bbe5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>理科 集中トレーニング</title>
@@ -558,7 +558,7 @@ function speakResult(ok) {
 /* ---------- BGM（全画面で解いている間だけ流す） ---------- */
 let bgm = new Audio(); bgm.loop = true; bgm.preload = 'metadata'; bgm.src = '../audio/bgm.mp3';
 let bgmOK = true; bgm.addEventListener('error', () => { bgmOK = false; });
-(function(){try{if(!window.__bgmFetch)return;window.__bgmFetch('bgm/rika.mp3').then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(!b||b.size<100000)return;var was=!bgm.paused;bgm.src=URL.createObjectURL(b);bgmOK=true;if(was){var p=bgm.play();if(p&&p.catch)p.catch(function(){});}}).catch(function(){});}catch(e){}})();
+(function(){try{if(!window.__bgmFetch)return;var f=function(n){return window.__bgmFetch('bgm/rika_'+n+'.mp3').then(function(r){if(!r.ok)throw 0;return r.blob();});};Promise.all([f('a'),f('b')]).then(function(x){return new Blob(x,{type:'audio/mpeg'});}).then(function(b){if(!b||b.size<100000)return;var was=!bgm.paused;bgm.src=URL.createObjectURL(b);bgmOK=true;if(was){var p=bgm.play();if(p&&p.catch)p.catch(function(){});}}).catch(function(){});}catch(e){}})();
 const bgmWanted = () => bgmOK && settings.bgm && inQuiz() && !fsMissing() && !document.hidden;
 function bgmPrime() { if (bgmOK && settings.bgm && bgm.paused) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } }   // クリックの中で鳴らして許可を得る
 function bgmUpdate() {
