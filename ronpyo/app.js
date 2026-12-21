@@ -136,7 +136,7 @@ function playBuf(k){const b=BUF[k];if(!b||!AC)return false;try{const s=AC.create
 function tone(f,t,d,type,g){const c=AC,o=c.createOscillator(),v=c.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g||.18,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+d+.05)}
 function sfx(k){if(!S.set.sfx)return;const c=ac();if(!c)return;
  /* iPad対策：音声コンテキストが止まっている間に鳴らすと、再開した瞬間（問題を解いている途中）に遅れて鳴る。止まっていたら再開を試み、すぐ戻らなければ鳴らさない */
- if(c.state!=='running'){const t0=performance.now();try{c.resume().then(()=>{if(performance.now()-t0<250&&c.state==='running')sfxNow(k)}).catch(()=>{})}catch(e){}return}
+ if(c.state!=='running'){if(speaking)return;const t0=performance.now();try{c.resume().then(()=>{if(performance.now()-t0<250&&c.state==='running')sfxNow(k)}).catch(()=>{})}catch(e){}return}
  sfxNow(k)}
 function sfxNow(k){const c=AC;if(!c||c.state!=='running')return;if(playBuf(k))return;const t=c.currentTime+.02;
  if(k==='correct'){tone(988,t,.16);tone(1319,t+.12,.42)}
@@ -164,7 +164,7 @@ function bgm(){const id=S.set.bgmTrack||'';bgmOn=!!id;if(!id){stopBgm();bgmCur='
  if(bgmLoading===id)return;bgmLoading=id;
  (window.__bgmFetch||fetch)('bgm/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej)))
   .then(buf=>{if(bgmLoading===id)bgmLoading='';for(const k in BGMBUF)delete BGMBUF[k];BGMBUF[id]=buf;startBgm(id)}).catch(()=>{if(bgmLoading===id)bgmLoading=''})}
-function kick(){if(!AC||document.hidden)return;try{if(AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})}catch(e){}
+function kick(){if(!AC||document.hidden||speaking)return;try{if(AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})}catch(e){}
  if(bgmOn&&!bgmSrc&&!bgmLoading&&!document.querySelector('.ov'))bgm()}
 function duck(on){setVol(on?Math.min(.06,bgmVol()):bgmVol())}
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,kick,true));
@@ -178,11 +178,11 @@ function stopSpeak(){clearTimeout(spkT);try{if(DB.tts)DB.tts.stop()}catch(e){}tr
 /* 読み上げ：Claudeの音声（tts）が使える人はそちら、使えない人（共有先など）は端末の英語音声 */
 function speak(text,rate,delay){if(!S.set.voice||!text)return;clearTimeout(spkT);
  const browser=()=>{if(!('speechSynthesis' in window))return;try{const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();
-  const say=()=>{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=rate||.92;
+  const say=()=>{const u=new SpeechSynthesisUtterance(text);window.__fbUtt=u;speaking=true;duck(true);u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=rate||.92;
    u.onstart=()=>{speaking=true;duck(true)};
-   u.onend=u.onerror=()=>{speaking=false;duck(false);setTimeout(kick,150);setTimeout(kick,900)};
+   u.onend=u.onerror=()=>{if(window.__fbUtt===u)window.__fbUtt=null;speaking=false;duck(false);setTimeout(kick,150);setTimeout(kick,900)};
    speechSynthesis.speak(u);setTimeout(()=>{try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}},150);
-   setTimeout(()=>{if(speaking&&!speechSynthesis.speaking){speaking=false;duck(false);kick()}},15000)};
+   setTimeout(()=>{if(speaking&&!speechSynthesis.speaking&&!speechSynthesis.pending){speaking=false;duck(false);kick()}},Math.max(15000,text.length*150))};
   busy?setTimeout(say,120):say()}catch(e){speaking=false}};
  const go=()=>{if(DB.tts){try{DB.tts.speak(text,{language:'en',rate:rate||.92}).catch(e=>{const c=e&&e.code;if(c==='not_granted'){DB.tts=null;browser()}else if(c!=='viewer_stopped'&&c!=='busy'&&c!=='interrupted')browser()})}catch(e){browser()}}else browser()};
  delay?spkT=setTimeout(go,delay):go()}
