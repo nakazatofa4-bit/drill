@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>chk</title></head><body><pre id="o">…</pre>
+<script src="ronpyo/data.js"></script>
+<script>
+const EP="https://script.google.com/macros/s/AKfycbzewi2hx6fRhi3D8Wrr5ukAJLuuVi_D1uPkMct9OswZVXWW6bznWhwJ2oBSs5U3sqBT7w/exec";
+const md=t=>t?new Date(t+9*3600e3).toISOString().slice(5,10):"-";
+const ymd=t=>new Date(t+9*3600e3).toISOString().slice(0,10);
+(async()=>{let out="";
+ const j=await (await fetch(EP+"?a=state&u=mai&d=ronpyo")).json();let S=j.st.json;if(typeof S==="string")S=JSON.parse(S);
+ const it=S.it||{};out+="keys:"+Object.keys(S).join(",")+" it:"+Object.keys(it).length+" vb:"+Object.keys(S.vb||{}).length+" gen:"+Object.keys(S.gen||{}).length+" tests:"+(S.tests||[]).length+"\n";
+ const sample=Object.entries(it).slice(0,3);out+="sample "+JSON.stringify(sample)+"\n";
+ const TY={},days={};let first=1e15;
+ Object.values(it).forEach(r=>{if(r.t){first=Math.min(first,r.t);const d=ymd(r.t);days[d]=(days[d]||0)+1}});
+ out+="units total "+U.length+" ("+U[0].n+"〜"+U[U.length-1].n+")\n";
+ U.forEach(u=>{const ids=u.items.map((x,i)=>({id:u.n+'-'+(i+1),ty:x.ty}));const rc=[];u.pts.forEach(p=>p.ex.forEach((x,k)=>rc.push({id:u.n+'r'+p.k+(k+1),ty:'recall'})));
+  const all=ids.concat(rc);let tch=0,ok=0,ng=0,c=0,w=0;all.forEach(x=>{const r=it[x.id];const T=TY[x.ty]=TY[x.ty]||{n:0,t:0,ok:0,ng:0,c:0,w:0};T.n++;if(r){tch++;T.t++;if(r.ok===true){ok++;T.ok++}else if(r.ok===false){ng++;T.ng++}c+=r.c||0;w+=r.w||0;T.c+=r.c||0;T.w+=r.w||0}});
+  const s=(S.units||{})[u.n]||{};
+  if(tch||s.clear)out+=`第${u.n}章 ${u.t} 演習${ids.length}+思出${rc.length} 触${tch} 最後○${ok}×${ng} 累計c${c}w${w} クリア${md(s.clear)} 銀${s.silver?md(s.silver.ts)+"/"+s.silver.sc:"-"} 金${s.gold?md(s.gold.ts)+"/"+s.gold.sc:"-"}\n`});
+ out+="types "+JSON.stringify(TY)+"\n";
+ out+="first "+ymd(first)+" days(last-touch) "+JSON.stringify(days)+"\n";
+ out+="tests "+JSON.stringify((S.tests||[]).map(t=>({k:t.kind||t.k,u:t.u||t.n,sc:t.sc,ts:md(t.ts||t.t),n:t.n})))+"\n";
+ out+="units "+JSON.stringify(S.units)+"\n";
+ const vb=S.vb||{};const vv=Object.values(vb);out+="vb n="+vv.length+" sample "+JSON.stringify(Object.entries(vb).slice(0,2))+"\n";
+ // wrong-last items list
+ const ng=Object.entries(it).filter(([k,r])=>r.ok===false).map(([k,r])=>k+"(c"+(r.c||0)+"w"+(r.w||0)+")");out+="ng "+ng.join(" ")+"\n";
+ const hw=Object.entries(it).filter(([k,r])=>(r.w||0)>=2).map(([k,r])=>k+"(c"+(r.c||0)+"w"+r.w+")");out+="w>=2 "+hw.join(" ")+"\n";
+ const k=await (await fetch(EP+"?a=state&u=mai&d=kobun")).json();let K=k.st.json;if(typeof K==="string")K=JSON.parse(K);
+ const ki=K.it||{};const kv=Object.values(ki);const kd={};kv.forEach(r=>{if(r.t){const d=ymd(r.t);kd[d]=(kd[d]||0)+1}});
+ out+="kobun keys:"+Object.keys(K).join(",")+" it:"+kv.length+" ok"+kv.filter(r=>r.ok===true).length+" ng"+kv.filter(r=>r.ok===false).length+" days "+JSON.stringify(kd)+"\n";
+ document.getElementById("o").textContent=out;})().catch(e=>document.getElementById("o").textContent="ERR "+e);
+</script></body></html>
