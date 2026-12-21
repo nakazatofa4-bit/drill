@@ -71,6 +71,7 @@ main{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px) 48px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
 .u{background:var(--card);border-radius:14px;padding:12px 14px 12px 22px;text-align:left;border:1px solid var(--line);position:relative;display:block;width:100%;min-height:96px;transition:transform .15s}
 .u:hover{transform:translateY(-2px)}
+.u.shelf{min-height:150px;padding:16px 18px 16px 26px}.u.shelf .t{font-size:22px;font-weight:800;display:block;margin:4px 0}.shelves{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .u::before{content:"";position:absolute;left:8px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
 .u b{display:block;font-size:13px;color:var(--mut);font-weight:700}
 .u span.t{display:block;font-weight:700;font-size:16px;line-height:1.35;margin:2px 0 8px}
@@ -1086,6 +1087,7 @@ function nextUnit(){return U.find(u=>BYU[u.id].some(x=>!mastered(x)&&!waiting(x)
 const SCH=[{k:"edo",n:"江戸川学園取手"},{k:"hon",n:"本郷"},{k:"nam",n:"並木中等教育学校"}];
 let bgLast=-1;
 function setBg(){}
+const SHELVES=[{"n": "本の言葉 001〜050", "d": "心情・行動・様子・くり返し・覚えておきたい言葉", "gs": [0, 1, 2, 3, 4]}, {"n": "本の言葉 051〜100", "d": "覚えておきたい言葉Ⅱ・社会・自然・論理・体の慣用表現", "gs": [7, 8, 9, 10, 11]}, {"n": "季節・こよみの言葉", "d": "天気・こよみ・月ごとの言葉（特集）", "gs": [5]}, {"n": "カタカナ語", "d": "論説文によく出るカタカナ語", "gs": [6]}];let SHELF=-1;
 function home(){
   tmrStop();Q=null;setBg();curView="home";
   const m=ALL.filter(mastered).length,p=Math.round(m/ALL.length*100);
@@ -1099,7 +1101,12 @@ function home(){
   ${fileBadge()}</div>
   <div class="deck" aria-label="習得 ${m}語 / ${ALL.length}語"><div class="c"></div><div class="c"></div><div class="c top"><span class="ring"></span><span class="hole"></span>
   <span class="vword">${esc(pick.w)}</span><div><span class="lab">習得した言葉</span><div class="big">${p}<small>%</small></div><div class="meter"><i style="width:${p}%"></i></div><span class="lab">${m} / ${ALL.length}語　復習待ち ${wt}語</span></div></div></div></section>`;
-  GROUPS.forEach((gname,g)=>{
+  if(SHELF<0){h+=`<section class="sect"><div class="sh"><h3>えらんで始めよう</h3></div><div class="grid shelves">`;
+    SHELVES.forEach((sh,i)=>{const l=ALL.filter(x=>sh.gs.includes(x.g)),mm=l.filter(mastered).length,ns=U.filter(u=>sh.gs.includes(u.g)).length;
+      h+=`<button class="u shelf${mm===l.length?" done":""}" data-go="shelf:${i}"><b>${ns}セット・${l.length}語</b><span class="t">${esc(sh.n)}</span><small><span>${esc(sh.d)}</span></small><span class="meter"><i style="width:${mm/l.length*100}%"></i></span><small><span>習得 ${mm}/${l.length}語</span><span>ひらく ▶</span></small></button>`});
+    h+="</div></section>";}
+  else{h=`<section class="sect"><div class="sh"><button class="btn line" data-go="shelf:-1">◀ もどる</button><h3>${esc(SHELVES[SHELF].n)}</h3></div></section>`;}
+  if(SHELF>=0)GROUPS.forEach((gname,g)=>{if(!SHELVES[SHELF].gs.includes(g))return;
     const us=U.filter(u=>u.g===g);
     h+=`<section class="sect"><div class="sh"><h3>${esc(gname)}</h3><button class="btn line" data-go="grp:${g}">まとめテスト20問</button></div><div class="grid">`;
     us.forEach(u=>{const l=BYU[u.id],mm=l.filter(mastered).length,ww=l.filter(waiting).length,b=S.best[u.id];
@@ -1232,7 +1239,7 @@ let tt;function toast(s){let el=$(".toast");if(!el){el=document.createElement("d
 view.addEventListener("click",e=>{
   const go=e.target.closest("[data-go]");
   if(go&&!go.disabled){const[k,v]=go.dataset.go.split(":");
-    if(k==="unit"){const u=U.find(u=>u.id===v);startQuiz(shuffle(BYU[v]),u.t,v)}
+    if(k==="shelf"){SHELF=+v;home();return}if(k==="unit"){const u=U.find(u=>u.id===v);startQuiz(shuffle(BYU[v]),u.t,v)}
     else if(k==="grp"){startQuiz(shuffle(ALL.filter(x=>x.g===+v)).slice(0,20),GROUPS[v]+" まとめテスト")}
     else if(k==="weak"){const l=POOLALL.filter(isWeak).sort((a,b)=>(rec(b).w-rec(b).c)-(rec(a).w-rec(a).c)).slice(0,20);startQuiz(shuffle(l),"苦手の復習")}
     else if(k==="due")startQuiz(shuffle(POOLALL.filter(due)).slice(0,20),"復習の日がきた言葉");
