@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>chk</title></head><body><pre id="o">…</pre>
+<script>
+const EP="https://script.google.com/macros/s/AKfycbzewi2hx6fRhi3D8Wrr5ukAJLuuVi_D1uPkMct9OswZVXWW6bznWhwJ2oBSs5U3sqBT7w/exec";
+const L=[["shunta",["goi","sansu","kochu","baai","shakai","seiji","dokkai","rika"]],["mai",["kobun","ronpyo"]]];
+const T0=Date.UTC(2026,11,20,15,0,0),NOW=Date.now()+3600e3;
+const jst=t=>new Date(t+9*3600e3).toISOString().slice(11,16);
+function deep(v){if(typeof v==="string"&&/^[\[{]/.test(v)){try{return deep(JSON.parse(v))}catch(e){return v}}
+  if(Array.isArray(v))return v.map(deep);if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=deep(v[k]);return o}return v}
+function scan(v,path,acc){
+  if(Array.isArray(v)){v.forEach(x=>scan(x,path+"[]",acc));return}
+  if(v&&typeof v==="object"){
+    let hit=null;for(const k in v){const x=v[k];if(typeof x==="number"&&x>=T0&&x<=NOW){hit=hit||[];hit.push([k,x])}}
+    if(hit){const a=acc[path]=acc[path]||{n:0,tk:{},min:1e15,max:0,sum:{},ok:0,ng:0};a.n++;hit.forEach(([k,x])=>{a.tk[k]=(a.tk[k]||0)+1;a.min=Math.min(a.min,x);a.max=Math.max(a.max,x)});
+      for(const k of ["c","w","n","sc","tot","ok","s","l","correct","answered","mode"]){const x=v[k];if(typeof x==="number")a.sum[k]=(a.sum[k]||0)+x;else if(typeof x==="boolean"){if(x)a.ok++;else a.ng++}else if(typeof x==="string"&&k!=="s"){a.sum[k+":"+x]=(a.sum[k+":"+x]||0)+1}}}
+    for(const k in v){const kk=/^[\w]{1,4}[-:]|^\d|^[A-Z]\d/.test(k)?"*":k;scan(v[k],path+"."+kk,acc)}}
+}
+(async()=>{let out="";for(const [u,ds] of L){for(const d of ds){try{const r=await fetch(EP+"?a=state&u="+u+"&d="+d);const j=await r.json();const st=j.st;
+  if(!st){out+=u+"/"+d+": なし\n";continue}
+  const at=st.at;out+=u+"/"+d+": 最終更新 "+(at?new Date(at+9*3600e3).toISOString().slice(5,16).replace("T"," "):"?")+(at>=T0?"（今日）":"")+"\n";
+  if(at>=T0){const acc={};scan(deep(st.json!=null?st.json:st),"",acc);for(const p in acc){const a=acc[p];out+="   "+p+" ×"+a.n+" "+jst(a.min)+"〜"+jst(a.max)+" tk="+JSON.stringify(a.tk)+" sum="+JSON.stringify(a.sum)+(a.ok||a.ng?" ok="+a.ok+" ng="+a.ng:"")+"\n"}
+   const g=deep(st.json);if(d==="goi"&&g&&g.h)g.h.filter(h=>h.t>=T0).forEach(h=>out+="   回 "+jst(h.t)+" "+h.l+" "+h.c+"/"+h.n+"\n");}
+ }catch(e){out+=u+"/"+d+": error "+e+"\n"}}}
+ document.getElementById("o").textContent=out||"empty";})();
+</script></body></html>
