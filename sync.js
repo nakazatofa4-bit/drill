@@ -177,11 +177,24 @@
   var ADAPTERS = {
     /* 語彙力ドリル①：S.w[問題キー] = {c:正解数, w:不正解数, to:時間切れ数, m:習得, t:最後に答えた時刻} */
     goi: {
-      qsel: 'button.op',
+      qsel: 'button.op,button.cdflip',
       rows: function (a, b) {
         if (!b || !b.w || typeof b.w !== 'object') return [];
         var aw = (a && a.w) || {}, out = [];
         var keys = Object.keys(b.w).filter(function (k) { var x = aw[k] || {}, y = b.w[k] || {}; return (y.t || 0) !== (x.t || 0); });
+        /* 単語カード：S.k[問題キー] = {c:言えた数, w:言えなかった数, m:習得, t:時刻} */
+        var ak = (a && a.k) || {}, bk = b.k || {};
+        var kk = Object.keys(bk).filter(function (k) { return ((bk[k] || {}).t || 0) !== ((ak[k] || {}).t || 0); });
+        if (keys.length === 0 && kk.length >= 1 && kk.length <= 2) {
+          kk.forEach(function (k) {
+            var x = ak[k] || {}, y = bk[k] || {}, ok = (y.c || 0) > (x.c || 0);
+            if (!ok && !((y.w || 0) > (x.w || 0))) return;
+            out.push({ t: y.t || now(), q: 'カード：' + (typeof window.__goiWord === 'function' ? window.__goiWord(k) : k), r: ok ? '○' : '×', memo: (y.m && !x.m) ? 'カード・習得' : 'カード' });
+          });
+          return out;
+        }
+        /* Step2・3 は本体の言葉も同時に更新するので、問題のほうだけを1行にする */
+        keys = keys.filter(function (k) { return k.indexOf(':') >= 0 || !(keys.indexOf(k + ':1') >= 0 || keys.indexOf(k + ':2') >= 0 || keys.indexOf(k + ':3') >= 0); });
         if (keys.length === 0 || keys.length > 2) return []; /* 3語以上いっぺんに変わったのは記録の読み込みなので、解答には数えない */
         keys.forEach(function (k) {
           var x = aw[k] || {}, y = b.w[k] || {};
