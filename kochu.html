@@ -2836,7 +2836,7 @@ UNITS.push(
  {k:"ndai",n:"向き・大小を逆に書かない",d:"考え方は合っているのに最後に逆を書く失点の対策。書いたら逆を1回考える"},
  {k:"nkz",n:"数え切る・1つずれに気づく",d:"カレンダーの月またぎ・段の合計・日数。小さい数でためして確かめる"},
  {k:"nshi",n:"書いてあるルール・定義を使って考える",d:"知らなくても、問題文のルールや説明を当てはめれば解ける問題"},
- {k:"nset",n:"説明を最後まで書き切る（式→条件→結論）",d:"県の採点基準には部分点の記載がない。条件を全部入れて、結論まで書く"});
+ {k:"nset",n:"説明を最後まで書き切る（式→条件→結論）",d:"県の採点基準に部分点は書かれていない（「設けない」と明記された問題もある）。条件を全部入れて、結論まで書く"});
 
 const NM_U=new Set(["nmI","nmII","nzk","njk","tmul","tpic","tsum","texp","tfig","tdis","tcau","trul","tsci","tloc","nnu","nkj","njo","ndai","nkz","nshi","nset"]);
 const EDO_U=new Set(["edow","edoa","ya","sakkanji","yoyaku","skA"]);
@@ -2943,7 +2943,7 @@ function nmJudge(){const A=FULL.A,B=FULL.B,W=[...A.rows.map((x,i)=>({...x,k:"A"+
  $("#app").innerHTML=`<h1>並木そっくり模試 ${FULL.name}</h1>
  <div class="card" style="text-align:center"><div class="sub">適性Ⅰ <b id="jA"></b> ＋ 適性Ⅱ <b id="jB"></b></div><div class="big"><span id="jT"></span> ／ 200</div><div class="sub small">本番は、これに調査書25点・面接25点が加わる（250点満点）</div></div>
  <div class="card" id="jRows"></div><div class="card" id="jDai"></div><div class="card"><b>○×と解説</b>（タップで開く）${expList(A.rows,"Ⅰ")}${expList(B.rows,"Ⅱ")}</div>
- <div class="card"><b>記述の点（自動の目安）</b><div class="sub small">本番に合わせて、<b>字数や指定語句が✗なら0点</b>にした。内容の一部が欠けたときの点は、県が公表していないので仮の点（5〜9割）。正式に採点してほしいときは「記述をClaudeに送る」でコピーして、チャットにはりつける。</div>
+ <div class="card"><b>記述の点（自動の目安）</b><div class="sub small">本番に合わせて、<b>字数や指定語句が✗なら0点</b>にした。内容の一部が欠けた答えは5〜9割の仮の点。<b>本番では「部分点は設けない」と明記された問題もある</b>（2026年度は28点分）ので、実際はこれより低くなることがある。正式に採点してほしいときは「記述をClaudeに送る」でコピーして、チャットにはりつける。</div>
  ${wr.map(x=>{const w=(DB.writes||[]).filter(v=>v.id===x.q.id&&v.t>=(FULL.t0||0)).slice(-1)[0];return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="small"><b>適性${x.k[0]==="A"?"Ⅰ":"Ⅱ"}</b> ${x.q.q.replace(/<[^>]+>/g,"").slice(0,40)}…</div><div style="display:flex;align-items:center;gap:6px;margin-top:4px"><input id="w_${x.k}" type="number" min="0" max="${x.p}" value="${x.e}" style="width:4.5em;font-size:1.1rem;padding:4px"> ／ ${x.p}点</div><details style="margin-top:4px"><summary class="small">答案と模範解答を見る</summary><div class="small" style="white-space:pre-wrap;margin-top:4px"><b>書いた答案：</b>${w?esc(w.a):"（未回答）"}</div><div class="small" style="white-space:pre-wrap;margin-top:4px"><b>模範解答：</b>${esc(x.q.model||"")}</div></details></div>`}).join("")||'<div class="small">記述問題はなかった</div>'}</div>
  <div class="card small">目安の点数は、塾・ブログなどの<b>非公式の集計</b>（県は合格点を公表していない）。アプリの問題と本番は同じものさしではないので、目安として見てね。大事なのは、字数・漢字・空らんで落とした点を拾うこと。</div>
  <div class="row"><button class="btn" id="bSave">この点で記録して終わる</button><button class="btn sec" id="bShare">結果を送る</button><button class="btn sec" id="bEssay">記述をClaudeに送る</button></div>`;
