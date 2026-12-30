@@ -2876,6 +2876,89 @@ KK({id:"tkg8",type:"write",min:6,max:12,noPeriod:true,pre:PSG("<b>【直す前�
 }
 
 /* =====================================================
+   2026-12-30 追加：特訓（得点率の低い型）。選択肢で当てられないよう、途中の段も入力する。数字は毎回変わる
+   ===================================================== */
+{
+const S=(id,unit,make)=>{GEN[id]={unit,make(){const o=make();o.type="set";o.q+="<div class='small sub' style='font-weight:400;margin-top:6px'>上から順に書く。全部できて正解。メモに書き出してよい。</div>";return o}}};
+const ZK=(id,m)=>S(id,"zkis",m),ZJ=(id,m)=>S(id,"zjok",m);
+/* ---- 規則性 ---- */
+ZK("zk1",()=>{const P=pick([["赤","青","青","黄"],["赤","白","青","白","黄"],["黄","赤","赤","青","白"],["白","青","赤","赤","青","黄"]]),p=P.length,n=rnd(8,24)*p+rnd(1,p-1),r=n%p;
+ return{q:`旗を、${[...P,...P].join("・")}・……のように、同じ順番をくり返してならべる。左から<b>${n}番目</b>の旗は何色ですか。`,
+ fields:[{l:"何本でひとまとまり",ans:p,u:"本"},{l:`${n}÷${p}のあまり`,ans:r},{l:`${n}番目の色`,ans:P[r-1],opts:["赤","青","白","黄"]}],
+ exp:`${p}本でひとまとまり。${n}÷${p}＝${(n-r)/p}あまり${r}。あまり${r}は、まとまりの中の<b>${r}番目</b>なので<b>${P[r-1]}</b>。`}});
+ZK("zk2",()=>{const P=pick([["●","○","○"],["●","●","○","○","○"],["●","○","●","○","○"],["●","●","○","●","○","○","○"]]),p=P.length,k=rnd(9,25),r=rnd(1,p-1),n=k*p+r,b=P.filter(x=>x==="●").length,e=P.slice(0,r).filter(x=>x==="●").length;
+ return{q:`石を、${[...P,...P].join("")}……のように、同じ順番をくり返してならべる。<b>${n}個</b>ならべたとき、●は全部で何個ありますか。`,
+ fields:[{l:"まとまりの数",ans:k,u:"組"},{l:"あまった石",ans:r,u:"個"},{l:"あまりの中の●",ans:e,u:"個"},{l:"●は全部で",ans:b*k+e,u:"個"}],
+ exp:`${p}個でひとまとまり、その中に●は${b}個。${n}÷${p}＝${k}あまり${r}。あまりは「${P.slice(0,r).join("")}」で●は${e}個。${b}×${k}＋${e}＝<b>${b*k+e}個</b>。あまりの分を足しわすれない。`}});
+ZK("zk3",()=>{const t=pick([["正三角形",3,2],["正方形",4,3],["正六角形",6,5]]),n=rnd(15,60);
+ return{q:`同じ長さの棒で${t[0]}を作り、となりと<b>1辺ずつ共有</b>するように横につなげていく。${t[0]}が1個のとき棒は${t[1]}本、2個のとき${t[1]+t[2]}本。<b>${n}個</b>つなげるには、棒は何本いりますか。`,
+ fields:[{l:"3個のとき",ans:t[1]+2*t[2],u:"本"},{l:"1個ふえると",ans:t[2],u:"本ふえる"},{l:`${n}個のとき`,ans:t[1]+(n-1)*t[2],u:"本"}],
+ exp:`1個目は${t[1]}本、2個目からは${t[2]}本ずつふえる。ふえる回数は${n}回ではなく<b>${n-1}回</b>。${t[1]}＋${t[2]}×${n-1}＝<b>${t[1]+(n-1)*t[2]}本</b>。`}});
+ZK("zk4",()=>{const t=pick([["正三角形",3,2],["正方形",4,3]]),n=rnd(12,40),L=t[1]+(n-1)*t[2];
+ return{q:`同じ長さの棒で${t[0]}を作り、となりと1辺ずつ共有するように横につなげていく（1個で${t[1]}本、2個で${t[1]+t[2]}本）。棒が<b>${L}本</b>あるとき、${t[0]}は何個つながりますか。`,
+ fields:[{l:"1個目に使った残り",ans:L-t[1],u:"本"},{l:"残りで作れる数",ans:n-1,u:"個"},{l:"全部で",ans:n,u:"個"}],
+ exp:`1個目に${t[1]}本使うと残り${L-t[1]}本。1個に${t[2]}本ずつなので ${L-t[1]}÷${t[2]}＝${n-1}個。<b>1個目を足して${n}個</b>。最後に1個目を足しわすれやすい。`}});
+ZK("zk5",()=>{const n=rnd(10,20),f=k=>k*(k+1)/2;
+ return{q:`石を三角形の形にならべる。1番目は1個、2番目は3個、3番目は6個、4番目は10個。<b>${n}番目</b>の石は何個ですか。`,
+ fields:[{l:"4番目→5番目でふえる数",ans:5,u:"個"},{l:"5番目",ans:15,u:"個"},{l:`${n}番目`,ans:f(n),u:"個"}],
+ exp:`ふえ方は 2、3、4、5…。だから${n}番目は 1＋2＋…＋${n}。同じものを逆向きに足すと (1＋${n})×${n}÷2＝<b>${f(n)}個</b>。`}});
+ZK("zk6",()=>{const m=pick([[1,2],[1,3]]),n=rnd(7,9),a=[1];for(let i=1;i<=n;i++)a[i]=m.reduce((s,d)=>s+(i>=d?a[i-d]:0),0);
+ return{q:`階段を、1回に<b>${m[0]}段か${m[1]}段</b>ずつ上る。<b>${n}段</b>の階段の上り方は何通りありますか。`,
+ fields:[3,4,5,n].map(k=>({l:`${k}段`,ans:a[k],u:"通り"})),
+ exp:`最後の1回が${m[0]}段か${m[1]}段かで分ける。だから「${m[0]}つ前＋${m[1]}つ前」。${a.slice(1).map((v,i)=>`${i+1}段 ${v}`).join("、")}。小さい段から書き出せば、足し算だけで進める。`}});
+ZK("zk7",()=>{const n=rnd(5,7);
+ return{q:`紙テープを半分に折り、さらに同じ向きに半分に折ることをくり返す。広げると、折り目は1回で1本、2回で3本ある。<b>${n}回</b>折ると、折り目は何本ですか。`,
+ fields:[{l:"3回",ans:7,u:"本"},{l:"4回",ans:15,u:"本"},{l:`${n}回`,ans:2**n-1,u:"本"}],
+ exp:`1回折るごとに、重なりの数だけ折り目がふえる（1、2、4、8…と2倍）。1→3→7→15→…。「前の2倍＋1」で進めて<b>${2**n-1}本</b>。`}});
+ZK("zk8",()=>{const W=["日","月","火","水","木","金","土"],m=pick([[4,30],[5,31],[6,30],[7,31],[9,30],[10,31]]),d=rnd(2,20),w=rnd(0,6),e=rnd(3,28),x=m[1]-d+e;
+ return{q:`${m[0]}月${d}日は<b>${W[w]}曜日</b>です。${m[0]+1}月${e}日は何曜日ですか。（${m[0]}月は${m[1]}日まで）`,
+ fields:[{l:"何日後",ans:x,u:"日後"},{l:"7でわったあまり",ans:x%7},{l:"曜日",ans:W[(w+x)%7],opts:W}],
+ exp:`${m[0]}月の残りが ${m[1]}−${d}＝${m[1]-d}日、${m[0]+1}月の${e}日を足して${x}日後。${x}÷7のあまりは${x%7}。${W[w]}曜日から${x%7}つ進んで<b>${W[(w+x)%7]}曜日</b>。`}});
+ZK("zk9",()=>{const x=rnd(9,30),v=[16,8,4,2,1];let r=x;const g=v.map(k=>{const o=r>=k;if(o)r-=k;return o});
+ return{q:`5つのランプに、左から16・8・4・2・1の数が決めてある。ついているランプの数をたして、1つの数を表す。例えば、8と2がついていれば10。<b>${x}</b>を表すには、どのランプをつけますか。`,
+ fields:v.map((k,i)=>({l:String(k),ans:g[i]?"つける":"消す",opts:["つける","消す"]})),
+ exp:`大きい数から引けるかを見る。${x}＝${v.filter((k,i)=>g[i]).join("＋")}。引いた残りで、次のランプを考える。`}});
+F({id:"zk10",unit:"zkis",type:"write",min:20,max:90,noPeriod:true,q:"カードを、赤・青・青・黄・赤・青・青・黄……と、同じ順番でならべる。<b>50番目は青</b>になる。その理由を、言葉や数、式を使って説明しなさい。（20〜90字）",
+ req:[{n:"4まいでひとまとまりと書いている",any:["4","四"]},{n:"50÷4＝12あまり2を使っている",any:["あまり","余り"]}],
+ model:"4まいで同じ順番がくり返される。50÷4＝12あまり2なので、50番目はまとまりの2番目と同じ青になる。",
+ points:["4まいずつくり返すと書いた","50÷4＝12あまり2を書いた","あまり2だから2番目と同じ、と結論までつないだ"]});
+/* ---- 条件整理 ---- */
+const mm=t=>t%60;
+ZJ("zj1",()=>{for(;;){const s=rnd(0,9),iv=pick([8,9,11,12,13]),t=rnd(14,22),w=rnd(3,7),lim=60,last=lim-w-t;let b=s,n=0;while(b+iv<=last){b+=iv;n++}if(n<1||b===last)continue;
+ return{q:`図書館の開館は<b>9時</b>。バスは<b>8時${s}分</b>から<b>${iv}分おき</b>に出て、図書館前まで<b>${t}分</b>かかる。バス停から図書館までは歩いて<b>${w}分</b>。9時までに図書館に着ける、<b>最もおそいバス</b>は何時何分発ですか。`,
+ fields:[{l:"バスと歩きで",ans:t+w,u:"分"},{l:"おそくとも8時",ans:last,u:"分に発車"},{l:"乗るのは8時",ans:b,u:"分発"}],
+ exp:`${t}＋${w}＝${t+w}分かかるので、おそくとも8時${last}分発。バスは ${Array.from({length:n+2},(_,i)=>`8:${String(s+i*iv).padStart(2,"0")}`).filter(z=>+z.slice(2)<60).join("、")}…。8時${last}分をこえない最後は<b>8時${b}分発</b>。歩く時間を使いわすれない。`}}});
+ZJ("zj2",()=>{for(;;){const d=rnd(2,9),t=rnd(13,19),k=rnd(4,7),s=rnd(0,5),iv=pick([7,8,12,15]),t2=rnd(6,10),a=d+t,r=a+k;let b=s;while(b<r)b+=iv;if(b+t2>59||b===r)continue;
+ return{q:`電車は<b>10時${d}分</b>に出て、<b>${t}分</b>で中央駅に着く。中央駅でバスに乗りかえるのに<b>${k}分</b>かかる。バスは<b>10時${s}分</b>から<b>${iv}分おき</b>に出て、博物館まで<b>${t2}分</b>。博物館に着くのは、最も早くて何時何分ですか。`,
+ fields:[{l:"バス停に10時",ans:r,u:"分"},{l:"バスは10時",ans:b,u:"分発"},{l:"着くのは10時",ans:b+t2,u:"分"}],
+ exp:`${d}＋${t}＋${k}＝${r}分にバス停。10時${r}分<b>以後</b>の最初のバスは10時${b}分発。${b}＋${t2}で<b>10時${b+t2}分</b>。バスを待つ時間をぬかさない。`}}});
+ZJ("zj3",()=>{const x=pick([130,150,170,190,210,230,250]),c=Math.ceil(x/20)*10,a=rnd(2,3),k=rnd(2,4),one=a*x+k*c;
+ return{q:`バスの運賃は、大人<b>${x}円</b>。子どもは<b>大人の半額で、10円未満は切り上げて</b>10円単位にする。大人${a}人と子ども${k}人が<b>往復</b>すると、全部で何円ですか。`,
+ fields:[{l:"子ども1人の片道",ans:c,u:"円"},{l:"全員の片道",ans:one,u:"円"},{l:"往復",ans:one*2,u:"円"}],
+ exp:`子どもは ${x}÷2＝${x/2} を切り上げて${c}円。片道は ${x}×${a}＋${c}×${k}＝${one}円。往復なので2倍して<b>${one*2}円</b>。「切り上げ」と「往復」の2つに線を引く。`}});
+ZJ("zj4",()=>{const o=shuffle(["ゆい","そら","れん","めい"]);
+ return{q:`4人が、前から1列にならんでいる。<br>・${o[1]}さんのすぐ前は${o[0]}さん<br>・${o[3]}さんは、いちばん前ではない<br>・${o[2]}さんは、${o[1]}さんより後ろで、${o[3]}さんより前<br>前から順に、だれですか。`,
+ fields:o.map((n,i)=>({l:`${i+1}番目`,ans:n,opts:["ゆい","そら","めい","れん"]})),
+ exp:`「すぐ前」から、${o[0]}→${o[1]}はくっついている。${o[2]}さんはその後ろ、${o[3]}さんはさらに後ろ。だから <b>${o.join("→")}</b>。記号や図にしてから考える。`}});
+ZJ("zj5",()=>{for(;;){const p=pick([300,400,500]),g=pick([20,25,30]),n=g-rnd(2,5),A=p*n,B=p*g*0.8;if(!Number.isInteger(B)||A<=B)continue;
+ return{q:`動物園の入園料は1人<b>${p}円</b>。<b>${g}人以上</b>の団体なら、全員が<b>2割引き</b>になる。<b>${n}人</b>で行くとき、${g}人分の団体券を買ってもよい。最も安い買い方では、ふつうに買うより何円安くなりますか。`,
+ fields:[{l:`${n}人分をふつうに買う`,ans:A,u:"円"},{l:`${g}人分を団体で買う`,ans:B,u:"円"},{l:"安くなる金額",ans:A-B,u:"円"}],
+ exp:`ふつう：${p}×${n}＝${A}円。団体：${p}×0.8×${g}＝${B}円。人数が多いほうが安くなることがある。差は<b>${A-B}円</b>。両方を計算してからくらべる。`}}});
+ZJ("zj6",()=>{const s=rnd(1,5)*5,a=pick([35,40,45]),b=pick([20,25,30]),m=pick([5,10]),L=pick([40,45,50]),e=9*60+s+a+m+b+m+L;
+ const h=Math.floor(e/60),t2=9*60+s+a+m;
+ return{q:`工場見学は<b>9時${s}分</b>に始まる。見学<b>${a}分</b>→体験<b>${b}分</b>→お話<b>${L}分</b>の順で、<b>間には${m}分ずつ</b>移動の時間がある。お話が終わるのは何時何分ですか。`,
+ fields:[{l:"移動は全部で",ans:2*m,u:"分"},{l:"終わりは",ans:h,u:"時"},{l:"と",ans:mm(e),u:"分"}],
+ exp:`間は2か所なので移動は${m}×2＝${2*m}分。${a}＋${b}＋${L}＋${2*m}＝${a+b+L+2*m}分後。9時${s}分から数えて<b>${h}時${mm(e)}分</b>。3つのことの「間」は2つ。体験が始まるのは${Math.floor(t2/60)}時${mm(t2)}分。`}});
+ZJ("zj7",()=>{for(;;){const M=pick([1000,1500,2000]),bus=pick([180,220,260]),g=pick([90,110,130,140]),lim=rnd(4,12),r=M-2*bus,x=Math.floor(r/g);if(x<=lim||r<=0)continue;
+ return{q:`おこづかいは<b>${M}円</b>。店までの片道のバス代は<b>${bus}円</b>で、帰りのバス代も残しておく。1個<b>${g}円</b>のおかしを買いたいが、店には<b>「1人${lim}個まで」</b>と書いてある。最大で何個買えて、何円残りますか。（バス代をのぞいた残り）`,
+ fields:[{l:"使えるお金",ans:r,u:"円"},{l:"買える数",ans:lim,u:"個"},{l:"残り",ans:r-g*lim,u:"円"}],
+ exp:`往復のバス代 ${bus}×2＝${2*bus}円を引いて${r}円。お金だけなら${x}個買えるが、「1人${lim}個まで」があるので<b>${lim}個</b>。残りは ${r}−${g}×${lim}＝<b>${r-g*lim}円</b>。計算のあとで、使っていない条件がないか見る。`}}});
+ZJ("zj8",()=>{const [n,c]=pick([[4,2],[5,2],[6,3]]),w=pick([[8,5],[10,5],[12,4]]),g=n*(n-1)/2,r=Math.ceil(g/c),T=r*w[0]+(r-1)*w[1];
+ return{q:`<b>${n}チーム</b>が、どのチームとも1回ずつ試合をする。コートは<b>${c}面</b>で、いつも使えるだけ使う。1試合<b>${w[0]}分</b>、試合と試合の間は<b>${w[1]}分</b>あける。最も早くて何分で終わりますか。`,
+ fields:[{l:"試合の数",ans:g,u:"試合"},{l:"何回に分ける",ans:r,u:"回"},{l:"かかる時間",ans:T,u:"分"}],
+ exp:`試合は ${n}×${n-1}÷2＝${g}試合（A対BとB対Aは同じ）。${c}面なので ${g}÷${c} で${r}回。試合 ${w[0]}×${r}分と、間 ${w[1]}×${r-1}分で<b>${T}分</b>。間の数は回数より1つ少ない。`}});
+}
+/* =====================================================
    並木中等（茨城県立中）モード：画面・判定・入力問題
    ===================================================== */
 UNITS.push(
@@ -2888,6 +2971,8 @@ UNITS.push(
  {k:"tsum",n:"読み取ったことを字数指定でまとめる",d:"資料・実験・話し合いの要点を、空らんに入る形で書く"},
  {k:"texp",n:"実験：条件をそろえてくらべる",d:"くらべる組を選ぶ・新しい条件を考える・予想から結果を当てる。3年連続で出ている"},
  {k:"tfig",n:"図・地図・グラフを読む",d:"等高線・方位と縮尺・気候の表・月の動き・2つのグラフのくらべ"},
+ {k:"zkis",n:"特訓：規則性",d:"書き出す→きまり→答えの順に入力する。選択肢なし。数字は毎回変わる"},
+ {k:"zjok",n:"特訓：条件整理（時刻・料金・順番）",d:"途中の段も入力する。選択肢なし。数字は毎回変わる"},
  {k:"tcon",n:"つなぎ言葉",d:"前後の関係を見ぬく→言葉を選ぶ→本番の形（5つうめる・段落をつなぐ）。2024〜2026年度と3年連続"},
  {k:"tkok",n:"国語：本番の型",d:"段落の効果・資料の分類・ぬき出し・短い記述・発言の役わり・敬語・加える資料"},
  {k:"tdis",n:"話し合い・文章の組み立てを読む",d:"役割・構成メモ・つなぎ言葉・ていねいな言い方・書き出しの工夫"},
@@ -2903,7 +2988,7 @@ UNITS.push(
  {k:"nshi",n:"書いてあるルール・定義を使って考える",d:"知らなくても、問題文のルールや説明を当てはめれば解ける問題"},
  {k:"nset",n:"説明を最後まで書き切る（式→条件→結論）",d:"県の採点基準に部分点は書かれていない（「設けない」と明記された問題もある）。条件を全部入れて、結論まで書く"});
 
-const NM_U=new Set(["nmI","nmII","nzk","njk","tmul","tpic","tsum","texp","tfig","tdis","tcon","tkok","tcau","trul","tsci","tloc","nnu","nkj","njo","ndai","nkz","nshi","nset"]);
+const NM_U=new Set(["nmI","nmII","nzk","njk","tmul","tpic","tsum","texp","tfig","tdis","tcon","tkok","zkis","zjok","tcau","trul","tsci","tloc","nnu","nkj","njo","ndai","nkz","nshi","nset"]);
 const EDO_U=new Set(["edow","edoa","ya","sakkanji","yoyaku","skA"]);
 function exU(){return window.SCH==="edo"?NM_U:EDO_U}
 
@@ -2941,7 +3026,7 @@ function homeNm(){FULL=null;$("#app").classList.remove("quiet");SES=null;
  ${statusHTML()}
  <div class="row tabs" style="margin-top:14px">${[["p","① 予測（そっくり模試）"],["f","② 頻出の型"],["w","③ 苦手の型"]].map(([k,n])=>`<button class="btn ${tab===k?"":"gray"} tabN" data-t="${k}" style="flex:1">${n}</button>`).join("")}</div>`;
  if(tab==="p"){
-  h+=`<div class="card"><b>2027年度の予想（過去問の全161設問を読み直して更新・12/30）</b><table class="small" style="margin-top:6px"><tr><th></th><th>予想</th><th>確信度</th></tr>
+  h+=lowCard()+`<div class="card"><b>2027年度の予想（過去問の全161設問を読み直して更新・12/30）</b><table class="small" style="margin-top:6px"><tr><th></th><th>予想</th><th>確信度</th></tr>
   <tr><td>文章の量</td><td style="text-align:left"><b>ⅠとⅡで約2万字</b>（2022年度の約1.45倍）。時間は45分ずつのまま</td><td>中〜高</td></tr>
   <tr><td>形</td><td style="text-align:left">Ⅰは算数2題＋理科2題、Ⅱは社会2題＋国語2題（5年連続）</td><td>高</td></tr>
   <tr><td>算数</td><td style="text-align:left">図形や量＋新しいきまり。「求め方の説明」がつく</td><td>中〜高</td></tr>
@@ -2959,6 +3044,7 @@ function homeNm(){FULL=null;$("#app").classList.remove("quiet");SES=null;
   h+=`<div class="sub small" style="margin-top:8px">県立の適性検査は、ほぼ全問が「会話・資料・図表を読んで考える」問題。知識がないと解けない問題は、161問のうち12問（7％）だけ。過去問でくり返し出ている<b>考え方の型</b>を、出方が強い順にならべた。「ミックス」は型の中から8問をまぜて出す。</div>`;
   FREQ_NM.forEach(g=>{const s=accOf(poolOf(g));h+=`<h2>${g.n}</h2><div class="card"><div class="sub small">${g.y}　｜　${accTxt(s)}</div><div class="row" style="margin-top:8px"><button class="btn mixN" data-g="${g.k}">ミックス8問</button></div></div>${g.units.map(k=>unitCard(UN(k))).join("")}`});
  }else{
+  h+=lowCard();
   const rk=WEAK_NM.map(g=>({g,s:accOf(poolOf(g))})).filter(x=>x.s.a>=5).sort((a,b)=>a.s.p-b.s.p).slice(0,3),wa=weakAuto().length;
   h+=`<div class="card"><b>記録から見た苦手な型</b>${rk.length?`<ol style="margin:6px 0 0 1.2em">${rk.map(x=>`<li>${x.g.n}：${accTxt(x.s)}</li>`).join("")}</ol>`:`<div class="sub small">まだ記録が少ない（1つの型で5回以上解くと出る）</div>`}
   <div class="row" style="margin-top:8px"><button class="btn" id="bWeakA" ${wa?"":"disabled"}>苦手ミックス（記録から自動・${Math.min(wa,10)}問）</button></div><div class="sub small" style="margin-top:6px">正答率が低い問題と、正答率が低い単元の問題を集めて出す。</div></div>
@@ -2973,6 +3059,7 @@ function homeNm(){FULL=null;$("#app").classList.remove("quiet");SES=null;
  $("#app").innerHTML=h;
  bindStatus();$("#bDue").onclick=()=>start("due");$("#bWr").onclick=()=>start("wrong");$("#bRep").onclick=report;
  document.querySelectorAll(".tabN").forEach(e=>e.onclick=()=>{window.TABN=e.dataset.t;home()});
+ document.querySelectorAll(".tokB").forEach(b=>b.onclick=()=>startTok(b.dataset.k));
  document.querySelectorAll(".nmFull").forEach(b=>b.onclick=()=>{const p=b.dataset.p;FULL={kind:"nm",name:`パターン${p}`,a:`skN${p}I`,b:`skN${p}II`,t0:Date.now()};start(FULL.a)});
  {const e=$("#bNmRand");if(e)e.onclick=()=>{nmRandMock();FULL={kind:"nm",name:"ランダム",a:"skNRI",b:"skNRII",t0:Date.now()};start(FULL.a)}}
  document.querySelectorAll("[data-nk]").forEach(b=>b.onclick=()=>start(b.dataset.nk));
@@ -3076,6 +3163,13 @@ const accTxt=s=>s.a?`正答率 ${s.p}％（${s.a}回）`:"まだ記録なし";
 function startPool(label,pool,N){const ord={wrong:0,new:1,learning:2,mastered:3};
  let ids=shuffle(pool).sort((a,b)=>ord[rec(a).s]-ord[rec(b).s]).slice(0,N);const gens=pool.filter(id=>GEN[id]);let k=0;while(ids.length<N&&gens.length)ids.push(gens[k++%gens.length]);
  SES={mode:"pool",label,qs:shuffle(ids).map(build),i:0,res:[],t0:Date.now()};show()}
+/* 得点率の低い順（記録から自動）。元の単元が選択式のものは、途中も入力する特訓に置きかえる */
+const TOK_TO={kisoku:"zkis",kisoku2:"zkis",jikoku:"zjok"};
+function lowRank(){const m={};UNITS.filter(u=>!exU().has(u.k)&&!["edow","edob","k21","k24","k25"].includes(u.k)).forEach(u=>{const s=accOf(IDS[u.k]);if(!s.a)return;const k=TOK_TO[u.k]||u.k,x=m[k]=m[k]||{k,a:0,o:0,ta:0,to:0};x.a+=s.a;x.o+=s.o;if(k==="zkis"||k==="zjok"){if(u.k===k){x.ta=s.a;x.to=s.o}}});
+ return Object.values(m).filter(x=>x.a>=5).map(x=>{const t=x.ta>=8;return Object.assign(x,{p:Math.round((t?x.to/x.ta:x.o/x.a)*100),n:UN(x.k).n.replace("特訓：",""),na:t?x.ta:x.a,no:t?x.to:x.o})}).filter(x=>x.p<85).sort((a,b)=>a.p-b.p)}
+function startTok(k){const ord={wrong:0,new:1,learning:2,mastered:3},ids=IDS[k].slice().sort((a,b)=>ord[rec(a).s]-ord[rec(b).s]).slice(0,k==="zkis"||k==="zjok"?5:8);
+ SES={mode:"pool",label:"特訓 "+UN(k).n.replace("特訓：",""),qs:ids.map(build),i:0,res:[],t0:Date.now()};show()}
+function lowCard(){const L=lowRank().slice(0,4),tr=accOf(IDS.trul);if(tr.a<5)L.splice(Math.min(2,L.length),0,{k:"trul",n:"求め方の説明",ev:"公中検11月：記述2問とも0点（−16点）"});return `<div class="card" style="border:2px solid var(--ng)"><b>得点率の低いところを特訓</b><div class="sub small">これまでの記録から、低い順に自動でならぶ。上から1つやればよい。</div>${L.length?L.map((x,i)=>`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><div>${i+1}. <b>${x.n}</b>　${x.ev?`<span class="small" style="color:var(--ng)">${x.ev}</span>`:`<b style="color:var(--ng)">${x.p}％</b> <span class="small sub">（${x.na}回中${x.no}回）</span>`}</div><button class="btn ${i?"sec":""} tokB" data-k="${x.k}" style="padding:8px 16px">特訓</button></div>`).join(""):`<div class="small" style="margin-top:6px">85％より低い単元は、いまのところない（5回以上解いた単元だけ数える）</div>`}</div>`}
 function weakAuto(){
  const all=allIds().filter(id=>{const r=DB.items[id];return r&&r.att>0&&(r.s==="wrong"||r.cor/r.att<0.67)});
  all.sort((a,b)=>{const x=DB.items[a],y=DB.items[b];return x.cor/x.att-y.cor/y.att||y.att-x.att});
