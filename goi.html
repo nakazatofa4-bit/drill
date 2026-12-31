@@ -199,7 +199,7 @@ textarea{width:100%;min-height:90px;font:14px/1.5 ui-monospace,monospace;border-
 .hero .deck{height:290px}.hero .deck .c.top{padding-top:16px;padding-bottom:12px}
 .cd .cq{font-weight:700;color:var(--shu);font-size:19px;margin:0 0 10px}.cd .ans{color:var(--ok)}.cd .wng{color:var(--shu)}.cd .warn,.fb .warn{color:var(--shu)!important}.cd .cx{margin-top:10px}.cd .cx.warn{font-weight:700}
 .fb>*:not(.mk){grid-column:2}.fb .mk{grid-column:1;grid-row:1/span 4}.qword .hw3{font-size:clamp(28px,5vw,44px);font-weight:900}
-.hw2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}.hw2 .btn{min-width:min(100%,290px)}
+.sect.hw:first-child{margin-bottom:22px}.hwrow{display:grid;grid-template-columns:8.5em 1fr 6.5em;gap:12px;align-items:center;margin-top:12px;font-weight:700}.hwrow b{text-align:right}.hwbig{font-size:20px;min-height:60px;justify-content:center}.hw2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}.hw2 .btn{min-width:min(100%,290px)}
 </style>
 </head>
 <body>
@@ -1135,15 +1135,29 @@ const SHELVES=[{"n": "001〜050 言葉", "d": "心情・行動・様子・くり
 // 今週の宿題の設定。新しい週は {from:...} を1つ足すだけ。from の日付以降、いちばん新しいものが表示される。
 // units: 宿題にするユニットID（本のページ順）。masterOnCorrect:true にすると宿題で正解した言葉は1回で「習得」にする（標準は false＝本体と同じ2回ルール）。
 const HOMEWORKS=[
-{id:"2026-12-21",from:"2026-12-21",title:"今週の宿題",range:"232〜247ページ",units:["189","190","S19","191","192","193","194","195","196","197","198","199","200","S20"],limit:20,masterOnCorrect:false}
+{id:"2026-12-21",from:"2026-12-21",title:"今週の宿題",range:"232〜247ページ",units:["189","190","S19","191","192","193","194","195","196","197","198","199","200","S20"],limit:20,masterOnCorrect:false},
+// step:2 … Step2だけを宿題にする。first（先に出すユニット）→ units の順に出題する
+{id:"2026-12-31",from:"2026-12-31",title:"今週の宿題",range:"Step2",step:2,firstRange:"232〜247ページ",first:["189", "190", "191", "192", "193", "194", "195", "196", "197", "198", "199", "200"],units:["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015", "016", "017", "018", "019", "020", "021", "022", "023", "024", "025", "026", "027", "028", "029", "030", "031", "032", "033", "034", "035", "036", "037", "038", "039", "040", "041", "042", "043", "044", "045", "046", "047", "048", "049", "050", "051", "052", "053", "054", "055", "056", "057", "058", "059", "060", "061", "062", "063", "064", "065", "066", "067", "068", "069", "070", "071", "072", "073", "074", "075", "076", "077", "078", "079", "080", "081", "082", "083", "084", "085", "086", "087", "088", "089", "090", "091", "092", "093", "094", "095", "096", "097", "098", "099", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171", "172", "173", "174", "175", "176", "177", "178", "179", "180", "181", "182", "183", "184", "185", "186", "187", "188", "189", "190", "191", "192", "193", "194", "195", "196", "197", "198", "199", "200"],limit:20,masterOnCorrect:false}
 ];
 function hwNow(){const d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const l=HOMEWORKS.filter(h=>h.from<=t).sort((a,b)=>a.from<b.from?-1:1);return l.length?l[l.length-1]:null}
-function hwWords(H){return H.units.filter(id=>BYU[id]).flatMap(id=>BYU[id])}
+function hwWords(H){return(H.first||H.units).filter(id=>BYU[id]).flatMap(id=>BYU[id])}
 function hwPick(H){const l=hwWords(H),n=H.limit||20,sh=a=>shuffle(a.slice());
   const d=sh(l.filter(due)),y=sh(l.filter(x=>!mastered(x)&&!waiting(x))),w=l.filter(x=>waiting(x)&&!due(x)).sort((a,b)=>rec(a).fc-rec(b).fc),m=sh(l.filter(mastered));
   return shuffle(d.concat(y,w,m).slice(0,n))}
-function hwHTML(){const H=hwNow();if(!H)return"";const l=hwWords(H);if(!l.length)return"";
+/* Step2の宿題：先に出す範囲 → 本の順。まだ正解していない問題だけを並べる */
+function hw2Left(H){const f=H.first||[],ids=f.concat(H.units.filter(id=>!f.includes(id)));return ids.flatMap(id=>shuffle(st2Of(id).filter(x=>!stOk(x))))}
+function hw2Start(H){const l=hw2Left(H),n=H.limit||20;startQuiz(shuffle((l.length?l:shuffle(H.units.flatMap(st2Of))).slice(0,n)),H.title+" Step2")}
+function hw2HTML(H){
+  const F=(H.first||[]).flatMap(st2Of),A=H.units.flatMap(st2Of),fo=F.filter(stOk).length,ao=A.filter(stOk).length,done=ao===A.length;
+  const chips=(H.first||[]).map(id=>{const s=st2Of(id);return`<button class="btn line sm${s.every(stOk)?" hwok":""}" data-go="us2:${id}">${id}　${s.filter(stOk).length}/${s.length}</button>`}).join("");
+  const bar=(n,a,b)=>`<div class="hwrow"><span>${n}</span><span class="meter"><i style="width:${a/b*100}%"></i></span><b>${a}/${b}問</b></div>`;
+  return`<section class="sect hw"><div class="sh"><h3>最優先　今週の宿題は Step2</h3></div>
+  <div class="hwbox">${done?'<p class="hwdone">宿題クリア！</p>':""}<div class="hw2"><button class="btn pri hwbig" data-go="hw2">${done?"もう一度解く":ao?"Step2のつづき（20問）":"Step2をはじめる（20問）"}</button><span>7つの言葉から、文に合うものを選ぶ</span></div>
+  ${bar(H.firstRange||"",fo,F.length)}${bar("本全体",ao,A.length)}
+  <p class="hwsub">${esc(H.firstRange||"")}から先に出ます。セットごとに解く：</p><div class="hwchips">${chips}</div>
+  <p class="hwsub">Step2のあとに：<button class="btn line sm" data-go="hwcards">カードで見直す（${esc(H.firstRange||"")}）</button></p></div></section>`}
+function hwHTML(){const H=hwNow();if(!H)return"";if(H.step===2)return hw2HTML(H);const l=hwWords(H);if(!l.length)return"";
   const st=stAll(H.units),so=st.filter(stOk).length,km=l.filter(kMas).length,k1=l.filter(kWait).length,kd=l.filter(kDue).length,all=km===l.length&&so===st.length;
   const p=(km+k1*.5)/l.length*50+(st.length?so/st.length*50:50);
   const chips=H.units.filter(id=>BYU[id]).map(id=>{const b=BYU[id],s=stAll([id]),ok=b.every(kMas)&&s.every(stOk);return`<button class="btn line sm${ok?" hwok":""}" data-go="unit:${id}">${id.startsWith("S")?"特集"+id.slice(1):id}</button>`}).join("");
@@ -1159,14 +1173,14 @@ function home(){
   const nu=nextUnit(),cdDue=ALL.filter(kDue).length,kc=ALL.filter(kMas).length,ks1=ALL.filter(kWait).length;
   const pick=BYU[nu.id].find(x=>!mastered(x))||BYU[nu.id][0];
   let h=`<section class="hero"><div><h2>カードで覚えて、<br>本の問題で確かめよう</h2><p>全${ALL.length}語・${U.length}セット。カードも問題も、3日以上あけて2回できたら「習得」です。</p>
-  <div class="acts"><button class="btn pri" data-go="cards">単語カード 20枚${cdDue?`<span class="n">復習 ${cdDue}</span>`:""}</button>${dn?`<button class="btn sec" data-go="due">問題の復習<span class="n">${dn}</span></button>`:""}<button class="btn sec" data-go="unit:${nu.id}">つづきのセット（${esc(nu.t.replace(/^特集\d+ /,""))}）</button>
+  <div class="acts"><button class="btn ${(hwNow()||{}).step===2?"sec":"pri"}" data-go="cards">単語カード 20枚${cdDue?`<span class="n">復習 ${cdDue}</span>`:""}</button>${dn?`<button class="btn sec" data-go="due">問題の復習<span class="n">${dn}</span></button>`:""}<button class="btn sec" data-go="unit:${nu.id}">つづきのセット（${esc(nu.t.replace(/^特集\d+ /,""))}）</button>
   <button class="btn sec" data-go="weak"${weak?"":" disabled"}>苦手を復習<span class="n">${weak}</span></button>
   <button class="btn sec" data-go="rand">ランダム20問</button><button class="btn sec" data-go="rcards">類義語・対義語カード 20枚</button><button class="btn sec" data-go="so">類義語・対義語の4択</button></div>
   ${fileBadge()}</div>
   <div class="deck" aria-label="習得 ${m}語 / ${ALL.length}語"><div class="c"></div><div class="c"></div><div class="c top"><span class="ring"></span><span class="hole"></span>
   <span class="vword">${esc(pick.w)}</span><div><span class="lab">問題で習得</span><div class="big">${p}<small>%</small></div><div class="meter"><i style="width:${p}%"></i></div><span class="lab">${m} / ${ALL.length}語　復習待ち ${wt}語</span><div class="kline"><b>カードで習得 ${kc}語</b>　1回言えた ${ks1}語</div></div></div></div></section>`;
   UG=UG||(()=>{const o={};U.forEach(u=>o[u.id]=u.hg!=null?u.hg:u.g);return o})();
-  if(SHELF<0)h+=hwHTML();
+  if(SHELF<0){const HP=hwNow();if(HP&&HP.step===2)h=hwHTML()+h;else h+=hwHTML()}
   if(SHELF<0){h+=`<section class="sect"><div class="sh"><h3>えらんで始めよう</h3></div><div class="grid shelves">`;
     SHELVES.forEach((sh,i)=>{const l=ALL.filter(x=>sh.gs.includes(UG[x.u])),mm=l.filter(mastered).length,ns=U.filter(u=>sh.gs.includes(UG[u.id])).length;
       h+=`<button class="u shelf${mm===l.length?" done":""}" data-go="shelf:${i}"><b>${ns}セット・${l.length}語</b><span class="t">${esc(sh.n)}</span><small><span>${esc(sh.d)}</span></small><span class="meter"><i style="width:${mm/l.length*100}%"></i></span><small><span>習得 ${mm}/${l.length}語</span><span>ひらく ▶</span></small></button>`});
@@ -1262,6 +1276,7 @@ function result(){
   if(uniq.length)$("#rw").onclick=()=>startQuiz(shuffle(uniq),"間違えた言葉の復習");
   const force=Q.force;$("#ra").onclick=()=>startQuiz(shuffle(items),label,unit,force);
   $("#rh").onclick=home;
+  const HW=hwNow();if(HW&&HW.step===2&&/ Step2$/.test(label)&&label.startsWith(HW.title)){const k=hw2Left(HW).length;if(k){$(".res .row").insertAdjacentHTML("afterbegin",`<button class="btn pri" id="hwn">宿題のつづき（あと${k}問）</button>`);$("#hwn").onclick=()=>hw2Start(HW)}}
   window.scrollTo(0,0);
 }
 function stats(){
@@ -1433,6 +1448,7 @@ view.addEventListener("click",e=>{
     else if(k==="ur"){const u=U.find(u=>u.id===v);startCards(shuffle(BYU[v].flatMap(relsOf)),u.t+"　類義語・対義語など",v)}
     else if(k==="us1"){const u=U.find(u=>u.id===v);startQuiz(shuffle(st1Of(v)),u.t+" 確認問題")}
     else if(k==="us2"||k==="us3"){const u=U.find(u=>u.id===v);startQuiz(shuffle(k==="us2"?st2Of(v):st3Of(v)),u.t+(k==="us2"?" Step2":" Step3"))}
+    else if(k==="hw2"){const H=hwNow();if(H)hw2Start(H)}
     else if(k==="hwst"){const H=hwNow();if(H)startQuiz(hwStPick(H),H.title+" Step2・3")}
     else if(k==="rcards")startCards(cardPick(shuffle(RELS),20),"類義語・対義語カード")
     else if(k==="grp"){startQuiz(shuffle(ALL.filter(x=>x.g===+v)).slice(0,20),GROUPS[v]+" まとめテスト")}
