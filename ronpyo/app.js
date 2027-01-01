@@ -642,6 +642,62 @@ async function makePDF(St,Lg,name){
   await DB.dl.save({filename:`論表グラマー_進捗_${(name||'student').replace(/[\\/:*?"<>|]/g,'')}_${ymd(now())}.pdf`,data:blob});toast('保存しました。LINEやメールで送れます')}
  catch(e){if(e&&e.code==='declined')return;toast('保存できませんでした'+(e&&e.code?'（'+e.code+'）':''))}}
 
+/* ================= 記録の引き継ぎ =================
+   Claudeのリンク版（ログインなしだと記録がこのiPadの中だけに残る）から、記録が届く版（github.io）へ移す。
+   送る側：設定 ＞ 引き継ぎコードをコピー。受け取る側：設定 ＞ 引き継ぎコードを貼り付け ＞ 取り込む。
+   コード＝「FBR1」＋形式1文字（z：圧縮、j：そのまま）＋ {k, s:記録S, l:解答ログLOG} を base64url にしたもの */
+const XF_TAG='FBR1',XF_KIND='ronpyo-'+CFG.mode,XF_RECV=!!window.__GS_CFG;
+let XFC=null,XFP=null;
+function xfB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function xfUnB64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function xfZip(u8,de){const st=new Blob([u8]).stream().pipeThrough(de?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function xfMake(){const u8=new TextEncoder().encode(JSON.stringify({k:XF_KIND,s:S,l:LOG}));
+ if(typeof CompressionStream!=='undefined'){try{return XF_TAG+'z'+xfB64(await xfZip(u8,false))}catch(e){}}
+ return XF_TAG+'j'+xfB64(u8)}
+async function xfRead(code){const t=String(code||'').replace(/\s+/g,''),i=t.indexOf(XF_TAG);if(i<0)throw new Error('nocode');
+ const f=t.charAt(i+XF_TAG.length),m=t.slice(i+XF_TAG.length+1).match(/^[A-Za-z0-9_-]+/);if(!m)throw new Error('nocode');
+ let u8;try{u8=xfUnB64(m[0])}catch(e){throw new Error('broken')}
+ if(f==='z'){if(typeof DecompressionStream==='undefined')throw new Error('old');try{u8=await xfZip(u8,true)}catch(e){throw new Error('broken')}}
+ else if(f!=='j')throw new Error('nocode');
+ let o;try{o=JSON.parse(new TextDecoder().decode(u8))}catch(e){throw new Error('broken')}
+ if(!o||o.k!==XF_KIND||!o.s||o.s.v!==1)throw new Error('other');return o}
+const xfToday=L=>((L||{})[ymd(now())]||[]).length;
+/* 設定の1行：送る側はコピー、受け取る側は貼り付け */
+function xfRow(){if(!XF_RECV)xfPrep();
+ return XF_RECV
+  ?`<div class="set"><div><div style="font-weight:800">記録の引き継ぎ</div><div class="small muted">Claudeのリンク版でコピーした引き継ぎコードを貼り付けて、記録を合わせます</div></div><button class="btn" data-act="xfOpen">貼り付け</button></div>`
+  :`<div class="set"><div><div style="font-weight:800">記録の引き継ぎ</div><div class="small muted">この端末の記録を、記録が届く版へ移すためのコードです</div></div><button class="btn" data-act="xfCopy">引き継ぎコードをコピー</button></div><div id="xfbox"></div>`}
+function xfPrep(){XFC=null;XFP=xfMake().then(c=>(XFC=c)).catch(()=>null)}
+/* iPadでは、タップの直後でないとコピーできないので、コードは設定を開いたときに先に作っておく */
+function xfCopy(b){
+ const show=()=>{const box=$('#xfbox');if(!box)return;box.innerHTML=`<p class="small" style="font-weight:700;margin:10px 0 6px">自動でコピーできませんでした。下の文字を長押しして「すべてを選択」→「コピー」してください。</p><textarea class="ans" id="xfout" readonly style="font-size:13px;min-height:120px"></textarea>`;const ta=$('#xfout');ta.value=XFC||'';try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length)}catch(e){}};
+ const done=()=>{b.textContent='コピーしました';toast('コピーしました。記録が届く版の設定で貼り付けてください')};
+ if(!XFC){toast('コードを作っています。もう一度押してください');if(XFP)XFP.then(()=>{b.textContent='引き継ぎコードをコピー'});return}
+ let p=null;try{if(navigator.clipboard&&navigator.clipboard.writeText)p=navigator.clipboard.writeText(XFC)}catch(e){p=null}
+ if(p){p.then(done).catch(()=>{if(!xfExec())show();else done()});return}
+ if(xfExec())done();else show()}
+function xfExec(){try{const ta=document.createElement('textarea');ta.value=XFC;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);const ok=document.execCommand('copy');ta.remove();return !!ok}catch(e){return false}}
+function xfOpenPaste(){$('.sheet')?.remove();const d=sheet(`<h2 style="margin-top:0">記録の引き継ぎ</h2><p class="small muted">Claudeのリンク版の「設定」で「引き継ぎコードをコピー」を押してから、下の枠を長押しして「ペースト」し、「取り込む」を押してください。</p><textarea class="ans" id="xfin" style="font-size:13px;min-height:120px" placeholder="ここに貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="small" id="xfmsg" style="font-weight:700;min-height:1.5em"></p><button class="btn block" data-act="xfGo">取り込む</button><button class="btn sec block" style="margin-top:10px" data-act="closeSheet">閉じる</button>`);setTimeout(()=>$('#xfin',d)?.focus(),50)}
+async function xfGo(b){const msg=$('#xfmsg'),say=t=>{if(msg)msg.textContent=t};
+ if(b.dataset.busy)return;b.dataset.busy='1';
+ try{const o=await xfRead($('#xfin')?.value);const r=xfImport(o);
+  say(`取り込みました。コードの中の今日の解答は${r.today}問、そのうち新しく入ったのは${r.added}問です。`);b.textContent='取り込み済み';toast('記録を合わせました')}
+ catch(e){const c=e&&e.message;delete b.dataset.busy;
+  say(c==='nocode'?'引き継ぎコードが見つかりません。もう一度コピーしてから貼り付けてください。':c==='other'?'これは論表の引き継ぎコードではありません。':c==='old'?'この端末では取り込めません（iPadのソフトウェア・アップデートが必要です）。':'コードが途中で切れているようです。もう一度コピーしてから貼り付けてください。')}}
+/* 取り込み：記録は同じ問題なら新しいほう、合格・金銀は残すほう（mergeRemoteと同じ決まり）。解答ログは同じ時刻・同じ問題を1つにまとめる */
+function xfImport(o){mergeRemote(o.s||{});regGen();
+ const L=o.l||{},days=Object.keys(L).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Array.isArray(L[d])).sort();let added=0;
+ for(const d of days){const loc=(LOG[d]||[]).slice(),seen=new Set(loc.map(x=>x[5]+'|'+x[0])),nw=[];
+  for(const x of L[d])if(Array.isArray(x)&&x.length>=6&&!seen.has(x[5]+'|'+x[0])){seen.add(x[5]+'|'+x[0]);nw.push(x)}
+  if(!nw.length)continue;nw.sort((p,q)=>p[5]-q[5]);added+=nw.length;
+  /* 記録が届く版は、解答ログが少しずつ増えたときに1問1行で送る。5問ずつ足して保存し、取り込んだ解答も1問ずつ届くようにする */
+  let cur=loc;for(let i=0;i<nw.length;i+=5){cur=cur.concat(nw.slice(i,i+5));LOG[d]=cur;try{localStorage.setItem(LKEY,JSON.stringify(LOG))}catch(e){}}
+  LOG[d]=cur.slice().sort((p,q)=>p[5]-q[5]);DB.days.add(d)}
+ const ks=Object.keys(LOG).sort();while(ks.length>70)delete LOG[ks.shift()];
+ try{localStorage.setItem(LKEY,JSON.stringify(LOG))}catch(e){}
+ save();if(DB.db)flushDays();
+ return{today:xfToday(L),added}}
+
 /* ================= sheets & gate ================= */
 function sheet(html){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div class="in" role="dialog" aria-modal="true">${html}</div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return d}
 const swi=(k,l,s)=>`<div class="set"><div><div style="font-weight:800">${l}</div>${s?`<div class="small muted">${s}</div>`:''}</div><button class="sw" role="switch" aria-checked="${!!S.set[k]}" data-act="sw" data-k="${k}" aria-label="${l}"></button></div>`;
@@ -650,6 +706,7 @@ function openSettings(){sheet(`<h2 style="margin-top:0">設定</h2>
  <div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="font-weight:800">BGM</div><div class="small muted">アプリを閉じるまでくり返し再生</div>
  <div class="tg" style="margin-top:8px">${[{id:'',name:'なし',sub:''},...BGM_TRACKS].map(t=>`<button data-act="track" data-id="${t.id}" aria-pressed="${(S.set.bgmTrack||'')===t.id}">${esc(t.name)}${t.sub?`<br><span class="small muted" style="font-weight:600">${esc(t.sub)}</span>`:''}</button>`).join('')}</div>
  <label class="row" style="margin-top:10px"><span class="small" style="font-weight:800">音量</span><input type="range" id="bgmvol" min="0" max="1" step="0.05" value="${S.set.bgmVol??.3}" style="flex:1;accent-color:var(--pk)"></label></div>${swi('voice','英語の音声')}${swi('qVoice','問題文を自動で読み上げ','英文がある問題で、出題時に読み上げます（リスニング練習）')}${swi('autoVoice','答え合わせのあと自動で読み上げ')}${swi('timer','練習でも制限時間','英検2級ペース。時間切れは不正解。修了判定は常にON')}
+ ${xfRow()}
  <div class="set"><div><div style="font-weight:800">ニックネーム</div><div class="small muted">保護者の画面とPDFに表示</div></div><button class="btn sec" data-act="nick">${esc(S.nick||'設定する')}</button></div>
  <div class="set"><div><div style="font-weight:800">保護者にPDFで送る</div><div class="small muted">進捗レポートを保存して、LINEなどで送れます</div></div><button class="btn" data-act="pdf" data-who="me">PDF</button></div>
  <div class="set"><div><div style="font-weight:800">全画面</div></div><button class="btn sec" data-act="fs">全画面にする</button></div>
@@ -702,6 +759,9 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)r
  if(a==='pdf'){if(b.dataset.who==='par'){const s=PAR.list.find(x=>x.id===PAR.sel);makePDF(PAR.data,PAR.log||{},s?s.name:'')}else makePDF(S,LOG,S.nick);return}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('.sheet [data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='xfCopy'){xfCopy(b);return}
+ if(a==='xfOpen'){xfOpenPaste();return}
+ if(a==='xfGo'){xfGo(b);return}
  if(a==='sw'){const k=b.dataset.k;S.set[k]=!S.set[k];b.setAttribute('aria-checked',S.set[k]);save();if(k==='sfx'&&S.set.sfx)sfx('correct');return}
  if(a==='track'){S.set.bgmTrack=b.dataset.id;save();bgm();$$('.sheet [data-act=track]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===S.set.bgmTrack));return}
  if(a==='dbg'){dbg(b);return}
